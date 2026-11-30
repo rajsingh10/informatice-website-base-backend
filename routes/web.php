@@ -61,7 +61,7 @@ Route::get('/services/public/{path}', function ($path) {
 })->where('path', '.*\.(css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|map)$');
 
 // Direct aliases without /api prefix
-Route::middleware([ForceJsonResponse::class])->group(function () {
+Route::middleware([ForceJsonResponse::class])->group(function () {    
 
     // Direct services aliases
     Route::get('/services', [ServiceController::class, 'indexPublic']);
@@ -156,6 +156,9 @@ Route::middleware([ForceJsonResponse::class])->group(function () {
     // Module 9: Testimonials
     Route::get('/public/testimonials', [TestimonialController::class, 'indexPublic']);
     Route::get('/public/testimonials/{id}', [TestimonialController::class, 'showPublic']);
+    Route::post('/public/testimonials', [TestimonialController::class, 'storePublic']);
+    Route::post('/public/testimonials/submit', [TestimonialController::class, 'storePublic']);
+    Route::post('/public/reviews', [TestimonialController::class, 'storePublic']);
 
     // Module 10: Gallery
     Route::get('/public/gallery', [GalleryController::class, 'indexPublic']);
@@ -214,6 +217,8 @@ Route::middleware([ForceJsonResponse::class])->group(function () {
         Route::get('/admin/about', [AboutController::class, 'showAdmin']);
         Route::match(['put', 'post'], '/admin/about', [AboutController::class, 'update']);
         Route::match(['put', 'post'], '/admin/about/images', [AboutController::class, 'updateImages']);
+        Route::match(['put', 'post'], '/admin/about/videos', [AboutController::class, 'updateVideos']);
+        Route::match(['put', 'post'], '/admin/about/video', [AboutController::class, 'updateVideos']);
         Route::post('/admin/about/images/add', [AboutController::class, 'addImage']);
         Route::post('/admin/about/image', [AboutController::class, 'addImage']);
         Route::match(['put', 'patch', 'post'], '/admin/about/images/{identifier}', [AboutController::class, 'updateSingleImage']);
@@ -419,7 +424,7 @@ Route::middleware([ForceJsonResponse::class])->group(function () {
         Route::get('/admin/testimonials', [TestimonialController::class, 'indexAdmin']);
         Route::get('/admin/testimonials/{id}', [TestimonialController::class, 'showAdmin']);
         Route::post('/admin/testimonials', [TestimonialController::class, 'store']);
-        Route::put('/admin/testimonials/{id}', [TestimonialController::class, 'update']);
+        Route::match(['put', 'patch', 'post'], '/admin/testimonials/{id}', [TestimonialController::class, 'update']);
         Route::delete('/admin/testimonials/{id}', [TestimonialController::class, 'destroy']);
 
         // Module 10 Gallery

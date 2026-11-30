@@ -45,13 +45,29 @@ class SiteSettingController extends Controller
             }
         }
 
+        // Handle snake_case variants for background colors
+        if (isset($input['primary_background_color']) && ! array_key_exists('primaryBackgroundColor', $input)) {
+            $input['primaryBackgroundColor'] = $input['primary_background_color'];
+        }
+        if (isset($input['secondary_background_color']) && ! array_key_exists('secondaryBackgroundColor', $input)) {
+            $input['secondaryBackgroundColor'] = $input['secondary_background_color'];
+        }
+        if (isset($input['branding']) && is_array($input['branding'])) {
+            if (isset($input['branding']['primary_background_color']) && ! array_key_exists('primaryBackgroundColor', $input['branding'])) {
+                $input['branding']['primaryBackgroundColor'] = $input['branding']['primary_background_color'];
+            }
+            if (isset($input['branding']['secondary_background_color']) && ! array_key_exists('secondaryBackgroundColor', $input['branding'])) {
+                $input['branding']['secondaryBackgroundColor'] = $input['branding']['secondary_background_color'];
+            }
+        }
+
         // Unpack nested grouped theme & styling objects if sent as objects
         $groupMaps = [
             'spacing'     => ['outerMargin', 'paddingX', 'paddingY', 'borderRadius', 'cardRadius'],
             'textDesign'  => ['fontFamilyHeading', 'fontFamilyBody', 'fontSizeBase', 'fontWeightHeading', 'fontWeightBody'],
             'buttonStyle' => ['buttonRadius', 'buttonPaddingX', 'buttonPaddingY', 'buttonShadow', 'buttonHoverAnimation'],
             'advanced'    => ['customHeaderCode', 'customFooterCode', 'googleAnalyticsId'],
-            'branding'    => ['primaryColor', 'secondaryColor', 'accentColor', 'textColor', 'backgroundColor'],
+            'branding'    => ['primaryColor', 'secondaryColor', 'accentColor', 'textColor', 'backgroundColor', 'primaryBackgroundColor', 'secondaryBackgroundColor'],
         ];
 
         foreach ($groupMaps as $groupKey => $subKeys) {
@@ -123,11 +139,15 @@ class SiteSettingController extends Controller
             'googleAnalyticsId' => 'sometimes|nullable|string|max:255',
 
             // 5. Branding
-            'primaryColor'    => 'sometimes|nullable|string|max:255',
-            'secondaryColor'  => 'sometimes|nullable|string|max:255',
-            'accentColor'     => 'sometimes|nullable|string|max:255',
-            'textColor'       => 'sometimes|nullable|string|max:255',
-            'backgroundColor' => 'sometimes|nullable|string|max:255',
+            'primaryColor'             => 'sometimes|nullable|string|max:255',
+            'secondaryColor'           => 'sometimes|nullable|string|max:255',
+            'accentColor'              => 'sometimes|nullable|string|max:255',
+            'textColor'                => 'sometimes|nullable|string|max:255',
+            'backgroundColor'          => 'sometimes|nullable|string|max:255',
+            'primaryBackgroundColor'   => 'sometimes|nullable|string|max:255',
+            'secondaryBackgroundColor' => 'sometimes|nullable|string|max:255',
+            'primary_background_color'   => 'sometimes|nullable|string|max:255',
+            'secondary_background_color' => 'sometimes|nullable|string|max:255',
 
             // Header / Logo
             'logoPosition'    => 'sometimes|nullable|string|max:50',
@@ -181,6 +201,8 @@ class SiteSettingController extends Controller
             'accentColor',
             'textColor',
             'backgroundColor',
+            'primaryBackgroundColor',
+            'secondaryBackgroundColor',
             'logoPosition',
             'logoAlignment',
             'maintenanceMode',
@@ -239,11 +261,13 @@ class SiteSettingController extends Controller
 
         $existingBrand = is_array($setting->branding) ? $setting->branding : [];
         $data['branding'] = [
-            'primaryColor'    => $data['primaryColor'] ?? ($existingBrand['primaryColor'] ?? '#2563eb'),
-            'secondaryColor'  => $data['secondaryColor'] ?? ($existingBrand['secondaryColor'] ?? '#1e40af'),
-            'accentColor'     => $data['accentColor'] ?? ($existingBrand['accentColor'] ?? '#38bdf8'),
-            'textColor'       => $data['textColor'] ?? ($existingBrand['textColor'] ?? '#1e293b'),
-            'backgroundColor' => $data['backgroundColor'] ?? ($existingBrand['backgroundColor'] ?? '#ffffff'),
+            'primaryColor'             => $data['primaryColor'] ?? ($existingBrand['primaryColor'] ?? '#2563eb'),
+            'secondaryColor'           => $data['secondaryColor'] ?? ($existingBrand['secondaryColor'] ?? '#1e40af'),
+            'accentColor'              => $data['accentColor'] ?? ($existingBrand['accentColor'] ?? '#38bdf8'),
+            'textColor'                => $data['textColor'] ?? ($existingBrand['textColor'] ?? '#1e293b'),
+            'backgroundColor'          => $data['backgroundColor'] ?? ($existingBrand['backgroundColor'] ?? '#ffffff'),
+            'primaryBackgroundColor'   => $data['primaryBackgroundColor'] ?? ($existingBrand['primaryBackgroundColor'] ?? ($data['backgroundColor'] ?? '#ffffff')),
+            'secondaryBackgroundColor' => $data['secondaryBackgroundColor'] ?? ($existingBrand['secondaryBackgroundColor'] ?? '#f8fafc'),
         ];
 
         if (array_key_exists('map_embed_url', $input) && ! array_key_exists('mapEmbedUrl', $data)) {

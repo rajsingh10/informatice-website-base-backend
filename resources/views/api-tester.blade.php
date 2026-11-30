@@ -322,6 +322,15 @@
                         </span>
                         <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold">7</span>
                     </button>
+
+                    <!-- CTA Section (Call-To-Action Banner) -->
+                    <button onclick="switchTab('cta')" id="tab-cta" class="tab-btn w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-lg text-left text-slate-600 hover:bg-slate-50 transition">
+                        <span class="flex items-center space-x-2.5">
+                            <i class="fa-solid fa-bullhorn text-emerald-600"></i>
+                            <span class="font-bold text-emerald-900">CTA Section Banner</span>
+                        </span>
+                        <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">5</span>
+                    </button>
                 </nav>
 
                 <div class="mt-6 pt-4 border-t border-slate-100">
@@ -1923,6 +1932,15 @@
                                 <textarea id="about-diff-images" rows="3" class="w-full text-xs font-mono border border-slate-200 rounded p-1.5 mt-0.5 outline-none bg-white" placeholder='[{"url":"...","alt":"Client Success"}]'></textarea>
                             </div>
                         </div>
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="text-[11px] font-medium text-slate-600 block mb-1">About Field Cards (JSON Array of { title, text })</label>
+                            <textarea id="about-field-json" rows="6" class="w-full text-xs font-mono border border-slate-200 rounded p-1.5 outline-none bg-white">[
+  { "title": "Our Mission", "text": "To deliver innovative digital solutions that empower businesses to achieve their full potential." },
+  { "title": "Our Vision", "text": "To be the most trusted digital partner for businesses worldwide, driving innovation and growth." },
+  { "title": "Our Values", "text": "Integrity, innovation, collaboration, and excellence in everything we do." },
+  { "title": "Customer First", "text": "Dedicated to providing exceptional insurance solutions and tailored protection for every client." }
+]</textarea>
+                        </div>
                     </div>
                     <button onclick="testUpdateAbout()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium text-xs py-2 rounded-lg transition shadow-sm flex items-center justify-center space-x-1">
                         <i class="fa-solid fa-floppy-disk mr-1"></i> Save About Page Content
@@ -2936,6 +2954,10 @@
                             </div>
                         </div>
                         <div>
+                            <label class="text-xs font-medium text-slate-600">Experience</label>
+                            <input id="team-create-experience" type="text" value="10+ Years" class="w-full text-xs border border-slate-200 rounded p-1.5 mt-0.5 outline-none">
+                        </div>
+                        <div>
                             <label class="text-xs font-medium text-slate-600">Photo URL</label>
                             <input id="team-create-photo" type="url" value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800" class="w-full text-xs border border-slate-200 rounded p-1.5 mt-0.5 outline-none font-mono">
                         </div>
@@ -3048,6 +3070,40 @@
                     <button onclick="testPublicTestimonials()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs py-2.5 rounded-lg transition shadow-sm flex items-center justify-center space-x-2">
                         <i class="fa-solid fa-star"></i>
                         <span>Fetch Public Testimonials</span>
+                    </button>
+                </div>
+
+                <!-- 1b. POST /api/public/testimonials (Public Submit) -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="method-badge badge-post">POST</span>
+                            <span class="font-mono text-sm font-semibold text-slate-800">/api/public/testimonials</span>
+                        </div>
+                        <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded font-medium">Public</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-3">Submit a testimonial/review publicly (no auth). Defaults to unpublished (pending admin approval).</p>
+                    <div class="space-y-2 mb-3">
+                        <input id="testim-pub-submit-name" type="text" placeholder="Your Name *" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                        <input id="testim-pub-submit-designation" type="text" placeholder="Designation (e.g. CEO)" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                        <input id="testim-pub-submit-company" type="text" placeholder="Company" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                        <textarea id="testim-pub-submit-text" rows="3" placeholder="Your review / testimonial text *" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="testim-pub-submit-rating" type="number" min="1" max="5" value="5" placeholder="Rating (1-5)" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                            <input id="testim-pub-submit-photo" type="text" placeholder="Photo URL (optional)" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="testim-pub-submit-video" type="text" placeholder="Video URL (optional)" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                            <input id="testim-pub-submit-imagealt" type="text" placeholder="Image Alt Text" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="testim-pub-submit-metric-label" type="text" placeholder="Metric Label (e.g. Satisfaction)" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                            <input id="testim-pub-submit-metric-value" type="text" placeholder="Metric Value (e.g. 98%)" class="w-full text-xs border border-slate-200 rounded p-1.5 outline-none">
+                        </div>
+                    </div>
+                    <button onclick="testPublicSubmitTestimonial()" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium text-xs py-2.5 rounded-lg transition shadow-sm flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Submit Public Testimonial</span>
                     </button>
                 </div>
 
@@ -3189,6 +3245,10 @@
                                 <option value="0">No</option>
                             </select>
                         </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-xs font-medium text-slate-600">Video (URL / Embed)</label>
+                        <input id="testim-manage-video" type="text" placeholder="https://youtube.com/... or video URL" class="w-full text-xs border border-slate-200 rounded p-1.5 mt-0.5 outline-none font-mono">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <button onclick="testUpdateTestimonial()" class="bg-slate-800 hover:bg-slate-900 text-white font-medium text-xs py-2 rounded-lg transition">
@@ -4709,7 +4769,7 @@
                         <!-- 5. Branding -->
                         <div class="p-3 bg-slate-50 rounded-lg border border-slate-100 space-y-2">
                             <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-palette mr-1 text-pink-600"></i> Branding Colors</p>
-                            <div class="grid grid-cols-5 gap-2">
+                            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
                                 <div>
                                     <label class="text-[10px] text-slate-500">primaryColor</label>
                                     <input id="settings-primarycolor" type="text" value="#2563eb" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white">
@@ -4729,6 +4789,14 @@
                                 <div>
                                     <label class="text-[10px] text-slate-500">backgroundColor</label>
                                     <input id="settings-bgcolor" type="text" value="#ffffff" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-slate-500">primaryBackgroundColor</label>
+                                    <input id="settings-primarybg" type="text" value="#ffffff" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-slate-500">secondaryBackgroundColor</label>
+                                    <input id="settings-secondarybg" type="text" value="#f8fafc" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white">
                                 </div>
                             </div>
                         </div>
@@ -5244,6 +5312,243 @@
                             <i class="fa-solid fa-trash"></i>
                             <span>Delete</span>
                         </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════ -->
+            <!-- CTA SECTION (CALL TO ACTION BANNER)                      -->
+            <!-- ══════════════════════════════════════════════════════════ -->
+            <div id="section-cta" class="space-y-4 hidden">
+
+                <!-- 1. Endpoint Overview & Quick Actions -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="method-badge badge-get">GET</span>
+                            <span class="method-badge badge-put">PUT</span>
+                            <span class="font-mono text-sm font-semibold text-slate-800">/api/admin/cta</span>
+                        </div>
+                        <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">CTA Banner API</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-3">Call To Action banner management: dynamic title, description, badge, highlights checklist, background colors/images, and dynamic buttons with per-button enable/disable.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button onclick="testFetchPublicCta()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs py-2 rounded-lg transition shadow-sm flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-globe"></i>
+                            <span>Public /api/cta</span>
+                        </button>
+                        <button onclick="testFetchAdminCta()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs py-2 rounded-lg transition shadow-sm flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Admin /api/admin/cta</span>
+                        </button>
+                        <button onclick="testToggleCta()" class="bg-amber-600 hover:bg-amber-700 text-white font-medium text-xs py-2 rounded-lg transition shadow-sm flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-toggle-on"></i>
+                            <span>Toggle Active</span>
+                        </button>
+                        <button onclick="testResetCta()" class="bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs py-2 rounded-lg transition shadow-sm flex items-center justify-center space-x-1">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset Defaults</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Live Visual Banner Preview Sandbox (Matching UI Screenshot) -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
+                            <i class="fa-solid fa-eye text-emerald-600"></i>
+                            <span>Live Banner Preview (Interactive)</span>
+                        </span>
+                        <div class="flex items-center space-x-2">
+                            <span id="cta-preview-active-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">Active</span>
+                            <button onclick="testLoadCtaData()" class="text-xs text-blue-600 hover:text-blue-800 font-medium">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh Data
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">Real-time representation of the Call To Action banner as displayed on the website.</p>
+
+                    <!-- Banner Canvas -->
+                    <div id="cta-banner-canvas" style="background: linear-gradient(135deg, #0d5f3a 0%, #15803d 50%, #16a34a 100%);" class="rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg border border-emerald-500/20 transition-all">
+                        <!-- Background pattern overlay -->
+                        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none"></div>
+
+                        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                            <!-- Left text content -->
+                            <div class="lg:col-span-8 space-y-3">
+                                <!-- Badge pill -->
+                                <div id="cta-preview-badge-wrapper" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white backdrop-blur border border-white/20">
+                                    <i class="fa-solid fa-sparkles text-emerald-200 text-[10px]"></i>
+                                    <span id="cta-preview-badge-text">Priority Care • 100% Confidential Consultations</span>
+                                </div>
+
+                                <!-- Main Title -->
+                                <h2 id="cta-preview-title" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-snug">
+                                    Ready to Begin Your Wellness & Fertility Journey?
+                                </h2>
+
+                                <!-- Description -->
+                                <p id="cta-preview-desc" class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed max-w-2xl">
+                                    Get compassionate medical expertise, personalized fertility counseling, and holistic therapies tailored to your needs. Schedule your confidential consultation today.
+                                </p>
+
+                                <!-- Highlights checklist -->
+                                <div id="cta-preview-highlights-list" class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[11px] sm:text-xs text-white/95 font-medium">
+                                    <span class="inline-flex items-center space-x-1.5"><i class="fa-regular fa-circle-check text-emerald-300"></i><span>100% Confidential</span></span>
+                                    <span class="inline-flex items-center space-x-1.5"><i class="fa-regular fa-circle-check text-emerald-300"></i><span>Experienced Specialists</span></span>
+                                    <span class="inline-flex items-center space-x-1.5"><i class="fa-regular fa-circle-check text-emerald-300"></i><span>Holistic & Clinical Excellence</span></span>
+                                </div>
+                            </div>
+
+                            <!-- Right buttons container -->
+                            <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-center lg:items-end" id="cta-preview-buttons-container">
+                                <!-- Dynamic Buttons Render Here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Edit CTA Banner Form -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
+                            <i class="fa-solid fa-pen-to-square text-blue-600"></i>
+                            <span>Edit CTA Banner Content</span>
+                        </span>
+                        <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input id="cta-edit-is-active" type="checkbox" checked onchange="updateCtaLivePreview()" class="w-4 h-4 text-emerald-600 rounded">
+                            <span>Section Active</span>
+                        </label>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Badge Controls -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="sm:col-span-2">
+                                <label class="text-[11px] font-bold text-slate-600 uppercase block mb-1">Badge Text</label>
+                                <input id="cta-edit-badge-text" type="text" value="Priority Care • 100% Confidential Consultations" oninput="updateCtaLivePreview()" class="w-full text-xs border border-slate-200 rounded p-2 outline-none">
+                            </div>
+                            <div class="flex items-end pb-2">
+                                <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                    <input id="cta-edit-badge-visible" type="checkbox" checked onchange="updateCtaLivePreview()" class="w-4 h-4 text-emerald-600 rounded">
+                                    <span>Badge Visible</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Title -->
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-600 uppercase block mb-1">Main Heading / Title</label>
+                            <input id="cta-edit-title" type="text" value="Ready to Begin Your Wellness & Fertility Journey?" oninput="updateCtaLivePreview()" class="w-full text-xs border border-slate-200 rounded p-2 outline-none font-medium">
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-600 uppercase block mb-1">Subtitle / Description</label>
+                            <textarea id="cta-edit-desc" rows="3" oninput="updateCtaLivePreview()" class="w-full text-xs border border-slate-200 rounded p-2 outline-none">Get compassionate medical expertise, personalized fertility counseling, and holistic therapies tailored to your needs. Schedule your confidential consultation today.</textarea>
+                        </div>
+
+                        <!-- Highlights List -->
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-600 uppercase block mb-1">Highlights Checklist (One per line or JSON array)</label>
+                            <textarea id="cta-edit-highlights" rows="3" oninput="updateCtaLivePreview()" class="w-full text-xs font-mono border border-slate-200 rounded p-2 outline-none">100% Confidential
+Experienced Specialists
+Holistic & Clinical Excellence</textarea>
+                        </div>
+
+                        <!-- Styling & Background -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-600 uppercase block mb-1">Background Color / Gradient</label>
+                                <div class="flex items-center space-x-2">
+                                    <input id="cta-edit-color" type="text" value="#10754a" oninput="updateCtaLivePreview()" class="w-full text-xs border border-slate-200 rounded p-2 outline-none font-mono">
+                                    <input id="cta-edit-color-picker" type="color" value="#10754a" onchange="document.getElementById('cta-edit-color').value=this.value; updateCtaLivePreview();" class="w-8 h-8 rounded border border-slate-300 p-0.5 cursor-pointer">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-bold text-slate-600 uppercase block mb-1">Background Image URL (Optional)</label>
+                                <input id="cta-edit-bg-image" type="text" value="" placeholder="https://... (optional)" oninput="updateCtaLivePreview()" class="w-full text-xs border border-slate-200 rounded p-2 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Save button -->
+                        <div class="pt-2 flex items-center justify-between">
+                            <button type="button" onclick="testLoadCtaData()" class="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold rounded-lg transition">
+                                Reset Inputs from DB
+                            </button>
+                            <button type="button" onclick="testUpdateCta()" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center space-x-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Save CTA Section (PUT /api/admin/cta)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Dynamic Buttons Manager -->
+                <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center space-x-1.5">
+                                <i class="fa-solid fa-cubes text-purple-600"></i>
+                                <span>Dynamic CTA Buttons</span>
+                            </span>
+                            <p class="text-[11px] text-slate-500">Configure multiple buttons with dynamic labels, icons, phone links, and per-button active toggle.</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button type="button" onclick="testEnableAllCtaButtons()" class="px-2.5 py-1 text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg hover:bg-emerald-100 font-semibold transition">
+                                Enable All
+                            </button>
+                            <button type="button" onclick="testDisableAllCtaButtons()" class="px-2.5 py-1 text-[11px] bg-rose-50 text-rose-700 border border-rose-200 rounded-lg hover:bg-rose-100 font-semibold transition">
+                                Disable All
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Buttons Container / List -->
+                    <div id="cta-buttons-list" class="space-y-3 mb-4">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- Add New Button Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                        <div class="text-xs font-bold text-slate-700 flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plus-circle text-emerald-600"></i>
+                            <span>Add New Dynamic Button</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Button Label</label>
+                                <input id="cta-new-btn-label" type="text" placeholder="e.g. Book Consultation" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Target URL / Phone</label>
+                                <input id="cta-new-btn-url" type="text" placeholder="e.g. /contact or tel:+91..." class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none font-mono">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Icon (calendar / phone / arrow)</label>
+                                <input id="cta-new-btn-icon" type="text" placeholder="calendar, phone, heart..." class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Button Style / Type</label>
+                                <select id="cta-new-btn-type" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                                    <option value="primary">primary (White Solid)</option>
+                                    <option value="phone">phone (Dark Green + Dot)</option>
+                                    <option value="outline">outline (Bordered)</option>
+                                    <option value="secondary">secondary</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <label class="flex items-center space-x-2 text-xs font-medium text-slate-700 cursor-pointer">
+                                <input id="cta-new-btn-active" type="checkbox" checked class="w-4 h-4 text-emerald-600 rounded">
+                                <span>Initially Active</span>
+                            </label>
+                            <button type="button" onclick="testAddCtaButton()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition shadow-sm flex items-center space-x-1.5">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Button (POST /api/admin/cta/buttons)</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -5899,6 +6204,9 @@
                 if (document.getElementById('about-diff-images')) {
                     document.getElementById('about-diff-images').value = JSON.stringify(d.differentiatorsImages || [], null, 2);
                 }
+                if (d.about && document.getElementById('about-field-json')) {
+                    document.getElementById('about-field-json').value = JSON.stringify(d.about, null, 2);
+                }
             }
         }
 
@@ -5937,6 +6245,16 @@
                     payload.differentiatorsImages = JSON.parse(diffImgText);
                 } catch(e) {
                     alert('Invalid JSON in Differentiators Images: ' + e.message);
+                    return;
+                }
+            }
+
+            const aboutCardsText = document.getElementById('about-field-json')?.value.trim();
+            if (aboutCardsText) {
+                try {
+                    payload.about = JSON.parse(aboutCardsText);
+                } catch(e) {
+                    alert('Invalid JSON in About Field Cards: ' + e.message);
                     return;
                 }
             }
@@ -6468,6 +6786,7 @@
                 name: document.getElementById('team-create-name').value,
                 designation: document.getElementById('team-create-desig').value,
                 department: document.getElementById('team-create-dept').value,
+                experience: document.getElementById('team-create-experience').value,
                 photo: document.getElementById('team-create-photo').value,
                 bio: document.getElementById('team-create-bio').value,
                 social: {
@@ -6617,6 +6936,28 @@
             if (rating) path += `&rating=${encodeURIComponent(rating)}`;
             await sendApi('GET', path);
         }
+        async function testPublicSubmitTestimonial() {
+            const name = document.getElementById('testim-pub-submit-name').value;
+            const text = document.getElementById('testim-pub-submit-text').value;
+            if (!name || !text) { alert('Name and review text are required.'); return; }
+            const body = { name, text };
+            const designation = document.getElementById('testim-pub-submit-designation').value;
+            const company = document.getElementById('testim-pub-submit-company').value;
+            const rating = document.getElementById('testim-pub-submit-rating').value;
+            const photo = document.getElementById('testim-pub-submit-photo').value;
+            const video = document.getElementById('testim-pub-submit-video').value;
+            const imageAlt = document.getElementById('testim-pub-submit-imagealt').value;
+            const metricLabel = document.getElementById('testim-pub-submit-metric-label').value;
+            const metricValue = document.getElementById('testim-pub-submit-metric-value').value;
+            if (designation) body.designation = designation;
+            if (company) body.company = company;
+            if (rating) body.rating = parseInt(rating, 10);
+            if (photo) body.photo = photo;
+            if (video) body.video = video;
+            if (imageAlt) body.imageAlt = imageAlt;
+            if (metricLabel || metricValue) body.metric = { label: metricLabel || '', value: metricValue || '' };
+            await sendApi('POST', '/api/public/testimonials', body, false);
+        }
         async function testAdminTestimonials() {
             await sendApi('GET', '/api/admin/testimonials', null, true);
         }
@@ -6628,6 +6969,7 @@
         async function testCreateTestimonial() {
             const isFeatured = document.getElementById('testim-create-feat').value === '1';
             const isPublished = document.getElementById('testim-create-published').value === '1';
+            const videoVal = document.getElementById('testim-create-videourl').value || '';
             const body = {
                 name: document.getElementById('testim-create-name').value,
                 designation: document.getElementById('testim-create-desig').value,
@@ -6636,7 +6978,8 @@
                 rating: parseInt(document.getElementById('testim-create-rating').value) || 5,
                 text: document.getElementById('testim-create-text').value,
                 isFeatured: isFeatured,
-                videoUrl: document.getElementById('testim-create-videourl').value || '',
+                video: videoVal,
+                videoUrl: videoVal,
                 metric: {
                     label: document.getElementById('testim-create-metric-label').value || '',
                     value: document.getElementById('testim-create-metric-val').value || '',
@@ -6650,7 +6993,13 @@
             const id = document.getElementById('testim-manage-id').value;
             const rating = parseInt(document.getElementById('testim-manage-rating').value) || 5;
             const isFeatured = document.getElementById('testim-manage-feat').value === '1';
-            await sendApi('PUT', `/api/admin/testimonials/${id}`, { rating, isFeatured }, true);
+            const video = document.getElementById('testim-manage-video')?.value;
+            const body = { rating, isFeatured };
+            if (video !== undefined && video !== '') {
+                body.video = video;
+                body.videoUrl = video;
+            }
+            await sendApi('PUT', `/api/admin/testimonials/${id}`, body, true);
         }
         async function testDeleteTestimonial() {
             const id = document.getElementById('testim-manage-id').value;
@@ -6661,22 +7010,6 @@
         // Gallery Module JS
         async function testPublicGallery() {
             const cat = document.getElementById('gallery-pub-cat').value;
-            const limit = document.getElementById('gallery-pub-limit').value || 20;
-            let path = `/api/public/gallery?limit=${limit}`;
-            if (cat) path += `&category=${encodeURIComponent(cat)}`;
-            await sendApi('GET', path);
-        }
-        async function testAdminGallery() {
-            await sendApi('GET', '/api/admin/gallery', null, true);
-        }
-        async function testAdminGallerySingle() {
-            const id = document.getElementById('gallery-admin-fetch-id').value;
-            if (!id) return alert('Enter album ID.');
-            await sendApi('GET', `/api/admin/gallery/${id}`, null, true);
-        }
-        async function testCreateGallery() {
-            let images = [];
-            try {
                 images = JSON.parse(document.getElementById('gallery-create-images').value);
             } catch (e) {
                 return alert('Invalid images JSON format.');
@@ -7076,6 +7409,8 @@
                 setVal('settings-accentcolor', d.accentColor || d.branding?.accentColor);
                 setVal('settings-textcolor', d.textColor || d.branding?.textColor);
                 setVal('settings-bgcolor', d.backgroundColor || d.branding?.backgroundColor);
+                setVal('settings-primarybg', d.primaryBackgroundColor || d.branding?.primaryBackgroundColor);
+                setVal('settings-secondarybg', d.secondaryBackgroundColor || d.branding?.secondaryBackgroundColor);
             }
         }
         async function testUpdateSettings() {
@@ -7121,7 +7456,9 @@
                 secondaryColor: getVal('settings-secondarycolor'),
                 accentColor: getVal('settings-accentcolor'),
                 textColor: getVal('settings-textcolor'),
-                backgroundColor: getVal('settings-bgcolor')
+                backgroundColor: getVal('settings-bgcolor'),
+                primaryBackgroundColor: getVal('settings-primarybg'),
+                secondaryBackgroundColor: getVal('settings-secondarybg')
             };
             await sendApi('PUT', '/api/admin/settings', payload, true);
         }
@@ -7448,6 +7785,345 @@
             if (!confirm(`Are you sure you want to delete client "${id}"?`)) return;
 
             await sendApi('DELETE', `/api/admin/trust/clients/${id}`, null, true);
+        }
+
+        // ═════════════════════════════════════════════════════════════════════
+        //  CTA Section (Call To Action Banner) Logic
+        // ═════════════════════════════════════════════════════════════════════
+
+        let ctaCachedButtons = [
+            { id: 'book-appointment', label: 'Book Appointment', url: '/contact', icon: 'calendar', type: 'primary', is_active: true, order: 1 },
+            { id: 'call-phone', label: 'Call 91 81558 80202', url: 'tel:+918155880202', icon: 'phone', type: 'phone', is_active: true, order: 2 }
+        ];
+
+        async function testFetchPublicCta() {
+            const res = await sendApi('GET', '/api/public/cta');
+            if (res && res.data) {
+                populateCtaForm(res.data);
+            }
+        }
+
+        async function testFetchAdminCta() {
+            const res = await sendApi('GET', '/api/admin/cta', null, true);
+            if (res && res.data) {
+                populateCtaForm(res.data);
+            }
+        }
+
+        async function testLoadCtaData() {
+            const res = await sendApi('GET', '/api/admin/cta', null, true);
+            if (res && res.data) {
+                populateCtaForm(res.data);
+            }
+        }
+
+        async function testToggleCta() {
+            const res = await sendApi('PATCH', '/api/admin/cta/toggle', {}, true);
+            if (res && res.data) {
+                populateCtaForm(res.data);
+            }
+        }
+
+        async function testResetCta() {
+            if (!confirm('Reset CTA banner to factory defaults?')) return;
+            const res = await sendApi('POST', '/api/admin/cta/reset', {}, true);
+            if (res && res.data) {
+                populateCtaForm(res.data);
+            }
+        }
+
+        function populateCtaForm(d) {
+            if (!d) return;
+
+            if (document.getElementById('cta-edit-is-active')) {
+                document.getElementById('cta-edit-is-active').checked = d.is_active !== false;
+            }
+            if (document.getElementById('cta-edit-badge-text')) {
+                document.getElementById('cta-edit-badge-text').value = d.badge_text || '';
+            }
+            if (document.getElementById('cta-edit-badge-visible')) {
+                document.getElementById('cta-edit-badge-visible').checked = d.badge_visible !== false;
+            }
+            if (document.getElementById('cta-edit-title')) {
+                document.getElementById('cta-edit-title').value = d.title || '';
+            }
+            if (document.getElementById('cta-edit-desc')) {
+                document.getElementById('cta-edit-desc').value = d.description || '';
+            }
+            if (document.getElementById('cta-edit-color')) {
+                document.getElementById('cta-edit-color').value = d.bg_color || '#10754a';
+                if (document.getElementById('cta-edit-color-picker') && (d.bg_color || '').startsWith('#')) {
+                    document.getElementById('cta-edit-color-picker').value = d.bg_color;
+                }
+            }
+            if (document.getElementById('cta-edit-bg-image')) {
+                document.getElementById('cta-edit-bg-image').value = d.bg_image || '';
+            }
+
+            if (d.highlights && document.getElementById('cta-edit-highlights')) {
+                if (Array.isArray(d.highlights)) {
+                    document.getElementById('cta-edit-highlights').value = d.highlights.join('\n');
+                } else if (typeof d.highlights === 'string') {
+                    document.getElementById('cta-edit-highlights').value = d.highlights;
+                }
+            }
+
+            if (Array.isArray(d.buttons)) {
+                ctaCachedButtons = d.buttons;
+                renderCtaButtonsList(ctaCachedButtons);
+            }
+
+            updateCtaLivePreview();
+        }
+
+        function renderCtaButtonsList(buttons) {
+            const container = document.getElementById('cta-buttons-list');
+            if (!container) return;
+
+            if (!buttons || !buttons.length) {
+                container.innerHTML = '<p class="text-xs text-slate-400 italic">No dynamic buttons configured.</p>';
+                return;
+            }
+
+            container.innerHTML = buttons.map((btn, idx) => {
+                const isActive = btn.is_active !== false;
+                return `
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold text-slate-800">#${btn.order || (idx + 1)} ${btn.label || 'Button'}</span>
+                            <span class="text-[10px] font-mono text-slate-400">ID: ${btn.id}</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${isActive ? 'Active' : 'Disabled'}</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <button type="button" onclick="testToggleCtaButton('${btn.id}')" class="px-2 py-1 text-[11px] font-semibold rounded ${isActive ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'} transition">
+                                <i class="fa-solid fa-power-off mr-1"></i> ${isActive ? 'Disable' : 'Enable'}
+                            </button>
+                            <button type="button" onclick="testUpdateCtaButton('${btn.id}')" class="px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold rounded transition shadow-sm">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Update
+                            </button>
+                            <button type="button" onclick="testDeleteCtaButton('${btn.id}')" class="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold rounded transition shadow-sm">
+                                <i class="fa-solid fa-trash mr-1"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                        <div class="sm:col-span-2">
+                            <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Label</label>
+                            <input id="cta-btn-label-${btn.id}" type="text" value="${btn.label || ''}" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">URL / Link</label>
+                            <input id="cta-btn-url-${btn.id}" type="text" value="${btn.url || ''}" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none font-mono">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Type / Style</label>
+                            <select id="cta-btn-type-${btn.id}" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                                <option value="primary" ${btn.type === 'primary' ? 'selected' : ''}>primary (White)</option>
+                                <option value="phone" ${btn.type === 'phone' ? 'selected' : ''}>phone (Dark Pill)</option>
+                                <option value="outline" ${btn.type === 'outline' ? 'selected' : ''}>outline</option>
+                                <option value="secondary" ${btn.type === 'secondary' ? 'selected' : ''}>secondary</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Icon</label>
+                            <input id="cta-btn-icon-${btn.id}" type="text" value="${btn.icon || ''}" placeholder="calendar, phone..." class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Order</label>
+                            <input id="cta-btn-order-${btn.id}" type="number" value="${btn.order || (idx + 1)}" class="w-full text-xs border border-slate-200 rounded p-1.5 bg-white outline-none">
+                        </div>
+                        <div class="flex items-end pb-1">
+                            <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input id="cta-btn-active-${btn.id}" type="checkbox" ${isActive ? 'checked' : ''} class="w-4 h-4 text-emerald-600 rounded">
+                                <span>Active</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateCtaLivePreview() {
+            const isActive = document.getElementById('cta-edit-is-active')?.checked ?? true;
+            const badgeText = document.getElementById('cta-edit-badge-text')?.value ?? 'Priority Care • 100% Confidential Consultations';
+            const badgeVisible = document.getElementById('cta-edit-badge-visible')?.checked ?? true;
+            const title = document.getElementById('cta-edit-title')?.value ?? 'Ready to Begin Your Wellness & Fertility Journey?';
+            const desc = document.getElementById('cta-edit-desc')?.value ?? '';
+            const highlightsRaw = document.getElementById('cta-edit-highlights')?.value ?? '';
+            const bgColor = document.getElementById('cta-edit-color')?.value || '#10754a';
+
+            // Badge
+            const badgeWrapper = document.getElementById('cta-preview-badge-wrapper');
+            const badgeTextEl = document.getElementById('cta-preview-badge-text');
+            if (badgeWrapper && badgeTextEl) {
+                badgeTextEl.innerText = badgeText;
+                badgeWrapper.style.display = badgeVisible && badgeText ? 'inline-flex' : 'none';
+            }
+
+            // Title & Description
+            const titleEl = document.getElementById('cta-preview-title');
+            if (titleEl) titleEl.innerText = title;
+            const descEl = document.getElementById('cta-preview-desc');
+            if (descEl) descEl.innerText = desc;
+
+            // Highlights
+            const hlContainer = document.getElementById('cta-preview-highlights-list');
+            if (hlContainer) {
+                const lines = highlightsRaw.split('\n').map(s => s.trim()).filter(Boolean);
+                if (lines.length) {
+                    hlContainer.innerHTML = lines.map(line => `
+                        <span class="inline-flex items-center space-x-1.5">
+                            <i class="fa-regular fa-circle-check text-emerald-300"></i>
+                            <span>${line}</span>
+                        </span>
+                    `).join('');
+                } else {
+                    hlContainer.innerHTML = '';
+                }
+            }
+
+            // Canvas background
+            const canvas = document.getElementById('cta-banner-canvas');
+            if (canvas) {
+                if (bgColor.includes('gradient')) {
+                    canvas.style.background = bgColor;
+                } else {
+                    canvas.style.background = `linear-gradient(135deg, ${bgColor} 0%, #15803d 50%, #16a34a 100%)`;
+                }
+                canvas.style.opacity = isActive ? '1' : '0.4';
+            }
+
+            // Active Badge
+            const activeBadge = document.getElementById('cta-preview-active-badge');
+            if (activeBadge) {
+                activeBadge.innerText = isActive ? 'Active' : 'Disabled';
+                activeBadge.className = `px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`;
+            }
+
+            // Buttons preview
+            const btnsContainer = document.getElementById('cta-preview-buttons-container');
+            if (btnsContainer && ctaCachedButtons) {
+                const activeButtons = ctaCachedButtons.filter(b => b.is_active !== false);
+                btnsContainer.innerHTML = activeButtons.map(btn => {
+                    const isPhone = (btn.type === 'phone') || (btn.url || '').startsWith('tel:') || (btn.icon === 'phone');
+                    if (isPhone) {
+                        return `
+                        <button class="px-5 py-2.5 rounded-full text-xs font-bold bg-emerald-950/80 hover:bg-emerald-950 text-white border border-emerald-400/40 shadow-md transition flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-0.5"></span>
+                            <i class="fa-solid fa-phone text-emerald-300"></i>
+                            <span>${btn.label}</span>
+                        </button>`;
+                    } else {
+                        return `
+                        <button class="px-5 py-2.5 rounded-full text-xs font-bold bg-white text-emerald-950 shadow-md hover:bg-emerald-50 transition flex items-center space-x-2">
+                            <i class="fa-regular fa-calendar-check text-emerald-700"></i>
+                            <span>${btn.label}</span>
+                            <i class="fa-solid fa-arrow-right text-[10px] text-emerald-700 ml-1"></i>
+                        </button>`;
+                    }
+                }).join('');
+            }
+        }
+
+        async function testUpdateCta() {
+            const highlightsRaw = document.getElementById('cta-edit-highlights')?.value ?? '';
+            let highlights = highlightsRaw.split('\n').map(s => s.trim()).filter(Boolean);
+
+            const payload = {
+                is_active: document.getElementById('cta-edit-is-active')?.checked ?? true,
+                badge_text: document.getElementById('cta-edit-badge-text')?.value ?? '',
+                badge_visible: document.getElementById('cta-edit-badge-visible')?.checked ?? true,
+                title: document.getElementById('cta-edit-title')?.value ?? '',
+                description: document.getElementById('cta-edit-desc')?.value ?? '',
+                highlights: highlights,
+                bg_color: document.getElementById('cta-edit-color')?.value || '#10754a',
+                bg_image: document.getElementById('cta-edit-bg-image')?.value || '',
+                buttons: ctaCachedButtons
+            };
+
+            const res = await sendApi('PUT', '/api/admin/cta', payload, true);
+            if (res && res.data) {
+                populateCtaForm(res.data);
+            }
+        }
+
+        async function testAddCtaButton() {
+            const label = document.getElementById('cta-new-btn-label')?.value.trim();
+            if (!label) return alert('Button Label is required');
+            const url = document.getElementById('cta-new-btn-url')?.value.trim() || '#';
+            const icon = document.getElementById('cta-new-btn-icon')?.value.trim() || '';
+            const type = document.getElementById('cta-new-btn-type')?.value || 'primary';
+            const is_active = document.getElementById('cta-new-btn-active')?.checked ?? true;
+
+            const res = await sendApi('POST', '/api/admin/cta/buttons', {
+                label,
+                url,
+                icon,
+                type,
+                is_active
+            }, true);
+
+            if (res && res.data) {
+                document.getElementById('cta-new-btn-label').value = '';
+                document.getElementById('cta-new-btn-url').value = '';
+                document.getElementById('cta-new-btn-icon').value = '';
+                await testLoadCtaData();
+            }
+        }
+
+        async function testUpdateCtaButton(id) {
+            const label = document.getElementById(`cta-btn-label-${id}`)?.value.trim();
+            if (!label) return alert('Button Label is required');
+            const url = document.getElementById(`cta-btn-url-${id}`)?.value.trim() || '#';
+            const type = document.getElementById(`cta-btn-type-${id}`)?.value || 'primary';
+            const icon = document.getElementById(`cta-btn-icon-${id}`)?.value.trim() || '';
+            const order = parseInt(document.getElementById(`cta-btn-order-${id}`)?.value || 1);
+            const is_active = document.getElementById(`cta-btn-active-${id}`)?.checked ?? true;
+
+            const res = await sendApi('PUT', `/api/admin/cta/buttons/${id}`, {
+                label,
+                url,
+                type,
+                icon,
+                order,
+                is_active
+            }, true);
+
+            if (res && res.data) {
+                await testLoadCtaData();
+            }
+        }
+
+        async function testToggleCtaButton(id) {
+            const res = await sendApi('PATCH', `/api/admin/cta/buttons/${id}/toggle`, {}, true);
+            if (res && res.data) {
+                await testLoadCtaData();
+            }
+        }
+
+        async function testDeleteCtaButton(id) {
+            if (!confirm(`Delete button "${id}"?`)) return;
+            const res = await sendApi('DELETE', `/api/admin/cta/buttons/${id}`, null, true);
+            if (res && res.success) {
+                await testLoadCtaData();
+            }
+        }
+
+        async function testEnableAllCtaButtons() {
+            const res = await sendApi('POST', '/api/admin/cta/buttons/enable-all', {}, true);
+            if (res && res.data) {
+                await testLoadCtaData();
+            }
+        }
+
+        async function testDisableAllCtaButtons() {
+            const res = await sendApi('POST', '/api/admin/cta/buttons/disable-all', {}, true);
+            if (res && res.data) {
+                await testLoadCtaData();
+            }
         }
 
         initLayoutSelects();

@@ -28,6 +28,7 @@ use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\TopbarController;
 use App\Http\Controllers\TrustController;
+use App\Http\Controllers\CtaSectionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +61,33 @@ Route::get('trust', [TrustController::class, 'showPublic']);
 Route::get('trusted-by', [TrustController::class, 'showPublic']);
 Route::get('dashboard', [DashboardController::class, 'index']);
 
+// CTA Section (Call To Action banner) — public aliases
+Route::get('cta', [CtaSectionController::class, 'showPublic']);
+Route::get('cta-section', [CtaSectionController::class, 'showPublic']);
+Route::get('call-to-action', [CtaSectionController::class, 'showPublic']);
+
+// Contact Messages & Inquiries public direct routes (no id required)
+Route::get('inquiries', [InquiryController::class, 'index']);
+Route::match(['put', 'patch'], 'inquiries', [InquiryController::class, 'updateStatus']);
+Route::post('inquiries', [InquiryController::class, 'submitInquiry']);
+Route::match(['put', 'patch', 'post'], 'inquiries/{id}', [InquiryController::class, 'updateStatus']);
+Route::get('inquiries/{id}', [InquiryController::class, 'show']);
+
+Route::get('messages', [InquiryController::class, 'index']);
+Route::match(['put', 'patch'], 'messages', [InquiryController::class, 'updateStatus']);
+Route::post('messages', [InquiryController::class, 'submitInquiry']);
+Route::match(['put', 'patch', 'post'], 'messages/{id}', [InquiryController::class, 'updateStatus']);
+Route::get('messages/{id}', [InquiryController::class, 'show']);
+
+Route::post('contact/inquiry', [InquiryController::class, 'submitInquiry']);
+Route::post('contact/message', [InquiryController::class, 'submitInquiry']);
+Route::post('contact/messages', [InquiryController::class, 'submitInquiry']);
+Route::post('inquiry', [InquiryController::class, 'submitInquiry']);
+Route::post('message', [InquiryController::class, 'submitInquiry']);
+Route::match(['put', 'patch', 'post'], 'inquiry/{id}', [InquiryController::class, 'updateStatus']);
+Route::match(['put', 'patch', 'post'], 'contact/messages/{id}', [InquiryController::class, 'updateStatus']);
+Route::match(['put', 'patch', 'post'], 'message/{id}', [InquiryController::class, 'updateStatus']);
+
 // ═══════════════════════════════════════════════════════════
 //  PUBLIC routes  (No Auth)
 // ═══════════════════════════════════════════════════════════
@@ -75,13 +103,7 @@ Route::prefix('public')->group(function () {
     Route::get('is-feature', [FeaturedController::class, 'indexPublic']);
     Route::get('isFeature', [FeaturedController::class, 'indexPublic']);
     Route::get('isFeatured', [FeaturedController::class, 'indexPublic']);
-Route::get('footer', [FooterController::class, 'showPublic']);
-Route::get('floating-button', [FloatingButtonController::class, 'showPublic']);
-Route::get('floating-cta', [FloatingButtonController::class, 'showPublic']);
-Route::get('stats', [StatController::class, 'indexPublic']);
-Route::get('trust', [TrustController::class, 'showPublic']);
-Route::get('trusted-by', [TrustController::class, 'showPublic']);
-Route::get('dashboard', [DashboardController::class, 'index']);
+
     // Layouts
     Route::get('layouts', [LayoutController::class, 'index']);
     Route::match(['put', 'post'], 'layouts', [LayoutController::class, 'save']);
@@ -90,12 +112,14 @@ Route::get('dashboard', [DashboardController::class, 'index']);
     // Module 12: Footer
     Route::get('footer', [FooterController::class, 'showPublic']);
     Route::get('footer/bottom', [FooterController::class, 'getBottomPublic']);
-Route::get('floating-button', [FloatingButtonController::class, 'showPublic']);
-Route::get('floating-cta', [FloatingButtonController::class, 'showPublic']);
-Route::get('stats', [StatController::class, 'indexPublic']);
-Route::get('trust', [TrustController::class, 'showPublic']);
-Route::get('trusted-by', [TrustController::class, 'showPublic']);
-Route::get('dashboard', [DashboardController::class, 'index']);
+    Route::get('floating-button', [FloatingButtonController::class, 'showPublic']);
+    Route::get('floating-cta', [FloatingButtonController::class, 'showPublic']);
+    Route::get('stats', [StatController::class, 'indexPublic']);
+    Route::get('trust', [TrustController::class, 'showPublic']);
+    Route::get('trusted-by', [TrustController::class, 'showPublic']);
+    Route::get('cta', [CtaSectionController::class, 'showPublic']);
+    Route::get('cta-section', [CtaSectionController::class, 'showPublic']);
+    Route::get('call-to-action', [CtaSectionController::class, 'showPublic']);
 
     // Module: About Page
     Route::get('about', [AboutController::class, 'showPublic']);
@@ -148,11 +172,28 @@ Route::get('dashboard', [DashboardController::class, 'index']);
 
     // ─── Contact Page API (Module 11) ───
     Route::get('contact', [InquiryController::class, 'getPublicContact']); // Contact Page API
+    Route::get('inquiries', [InquiryController::class, 'index']);
+    Route::match(['put', 'patch'], 'inquiries', [InquiryController::class, 'updateStatus']);
+    Route::post('inquiries', [InquiryController::class, 'submitInquiry']);
+    Route::match(['put', 'patch', 'post'], 'inquiries/{id}', [InquiryController::class, 'updateStatus']);
+    Route::get('inquiries/{id}', [InquiryController::class, 'show']);
+    Route::get('messages', [InquiryController::class, 'index']);
+    Route::match(['put', 'patch'], 'messages', [InquiryController::class, 'updateStatus']);
+    Route::post('messages', [InquiryController::class, 'submitInquiry']);
+    Route::match(['put', 'patch', 'post'], 'messages/{id}', [InquiryController::class, 'updateStatus']);
+    Route::get('messages/{id}', [InquiryController::class, 'show']);
     Route::post('contact/inquiry', [InquiryController::class, 'submitInquiry']); // Contact Page API
+    Route::post('contact/message', [InquiryController::class, 'submitInquiry']);
+    Route::post('contact/messages', [InquiryController::class, 'submitInquiry']);
+    Route::post('contact', [InquiryController::class, 'submitInquiry']);
     Route::post('inquiry', [InquiryController::class, 'submitInquiry']); // Contact Page API
+    Route::post('message', [InquiryController::class, 'submitInquiry']);
     // Module 9: Testimonials
     Route::get('testimonials', [TestimonialController::class, 'indexPublic']);
     Route::get('testimonials/{id}', [TestimonialController::class, 'showPublic']);
+    Route::post('testimonials', [TestimonialController::class, 'storePublic']);
+    Route::post('testimonials/submit', [TestimonialController::class, 'storePublic']);
+    Route::post('reviews', [TestimonialController::class, 'storePublic']);
 
     // Module 10: Gallery
     Route::get('gallery', [GalleryController::class, 'indexPublic']);
@@ -180,6 +221,18 @@ Route::prefix('admin')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
     Route::post('auth/login', [AuthController::class, 'login']);
     Route::get('dashboard', [DashboardController::class, 'index']);
+
+    // Public inquiries without auth (with or without id):
+    Route::get('inquiries', [InquiryController::class, 'index']);
+    Route::match(['put', 'patch'], 'inquiries', [InquiryController::class, 'updateStatus']);
+    Route::post('inquiries', [InquiryController::class, 'submitInquiry']);
+    Route::match(['put', 'patch', 'post'], 'inquiries/{id}', [InquiryController::class, 'updateStatus']);
+    Route::get('inquiries/{id}', [InquiryController::class, 'show']);
+    Route::get('messages', [InquiryController::class, 'index']);
+    Route::match(['put', 'patch'], 'messages', [InquiryController::class, 'updateStatus']);
+    Route::post('messages', [InquiryController::class, 'submitInquiry']);
+    Route::match(['put', 'patch', 'post'], 'messages/{id}', [InquiryController::class, 'updateStatus']);
+    Route::get('messages/{id}', [InquiryController::class, 'show']);
 
     // ── Protected (Requires Bearer token) ──────────────────
     Route::middleware('auth:api')->group(function () {
@@ -433,15 +486,14 @@ Route::prefix('admin')->group(function () {
         Route::delete('team/{id}', [TeamController::class, 'destroy']);
 
         // ─── Contact Page API (Module 11: Inquiries Management) ───
-        Route::get('inquiries', [InquiryController::class, 'index']); // Contact Page API
-        Route::get('inquiries/{id}', [InquiryController::class, 'show']); // Contact Page API
-        Route::match(['put', 'patch', 'post'], 'inquiries/{id}', [InquiryController::class, 'updateStatus']); // Contact Page API
         Route::delete('inquiries/{id}', [InquiryController::class, 'destroy']); // Contact Page API
+        Route::delete('contact/messages/{id}', [InquiryController::class, 'destroy']);
+        Route::delete('messages/{id}', [InquiryController::class, 'destroy']);
         // Module 9: Testimonials CRUD
         Route::get('testimonials', [TestimonialController::class, 'indexAdmin']);
         Route::get('testimonials/{id}', [TestimonialController::class, 'showAdmin']);
         Route::post('testimonials', [TestimonialController::class, 'store']);
-        Route::put('testimonials/{id}', [TestimonialController::class, 'update']);
+        Route::match(['put', 'patch', 'post'], 'testimonials/{id}', [TestimonialController::class, 'update']);
         Route::delete('testimonials/{id}', [TestimonialController::class, 'destroy']);
 
         // Module 10: Gallery CRUD
@@ -498,6 +550,30 @@ Route::prefix('admin')->group(function () {
         Route::match(['patch', 'put', 'post'], 'trust/clients/{id}/visibility', [TrustController::class, 'toggleVisibility']);
         Route::delete('trust/clients/{id}', [TrustController::class, 'destroyClient']);
         Route::match(['post', 'put', 'get'], 'trust/reset', [TrustController::class, 'reset']);
+
+        // ─── CTA Section (Call-To-Action Banner) CRUD ───────────────────────
+        Route::get('cta', [CtaSectionController::class, 'showAdmin']);
+        Route::get('cta-section', [CtaSectionController::class, 'showAdmin']);
+        Route::get('call-to-action', [CtaSectionController::class, 'showAdmin']);
+        Route::match(['put', 'post', 'patch'], 'cta', [CtaSectionController::class, 'updateSection']);
+        Route::match(['put', 'post', 'patch'], 'cta-section', [CtaSectionController::class, 'updateSection']);
+        Route::match(['patch', 'post'], 'cta/toggle', [CtaSectionController::class, 'toggleSection']);
+        Route::match(['patch', 'post'], 'cta-section/toggle', [CtaSectionController::class, 'toggleSection']);
+        Route::match(['post', 'put', 'get'], 'cta/reset', [CtaSectionController::class, 'reset']);
+        Route::match(['post', 'put', 'get'], 'cta-section/reset', [CtaSectionController::class, 'reset']);
+
+        // Buttons — bulk actions (must come BEFORE /{id} routes)
+        Route::get('cta/buttons', [CtaSectionController::class, 'getButtons']);
+        Route::post('cta/buttons', [CtaSectionController::class, 'storeButton']);
+        Route::match(['put', 'patch', 'post'], 'cta/buttons/reorder', [CtaSectionController::class, 'reorderButtons']);
+        Route::match(['post', 'put', 'patch'], 'cta/buttons/enable-all', [CtaSectionController::class, 'enableAllButtons']);
+        Route::match(['post', 'put', 'patch'], 'cta/buttons/disable-all', [CtaSectionController::class, 'disableAllButtons']);
+
+        // Buttons — single item
+        Route::get('cta/buttons/{id}', [CtaSectionController::class, 'showButton']);
+        Route::match(['put', 'patch', 'post'], 'cta/buttons/{id}', [CtaSectionController::class, 'updateButton']);
+        Route::match(['patch', 'put', 'post'], 'cta/buttons/{id}/toggle', [CtaSectionController::class, 'toggleButton']);
+        Route::delete('cta/buttons/{id}', [CtaSectionController::class, 'destroyButton']);
 
         // Module 13: Careers CRUD
         Route::get('careers', [CareerController::class, 'indexAdmin']);

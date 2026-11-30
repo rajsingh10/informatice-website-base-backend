@@ -63,6 +63,20 @@ class AboutController extends Controller
             'values_images'           => 'nullable',
             'differentiatorsImages'   => 'nullable',
             'differentiators_images'  => 'nullable',
+            'whyChooseUsImages'          => 'nullable',
+            'why_choose_us_images'       => 'nullable',
+            'storyVideo'                 => 'nullable|string|max:1024',
+            'story_video'                => 'nullable|string|max:1024',
+            'storyVideoPoster'           => 'nullable|string|max:1024',
+            'story_video_poster'         => 'nullable|string|max:1024',
+            'whyChooseUsVideo'           => 'nullable|string|max:1024',
+            'why_choose_us_video'        => 'nullable|string|max:1024',
+            'whyChooseUsVideoPoster'     => 'nullable|string|max:1024',
+            'why_choose_us_video_poster' => 'nullable|string|max:1024',
+            'differentiatorsVideo'       => 'nullable|string|max:1024',
+            'differentiators_video'      => 'nullable|string|max:1024',
+            'differentiatorsVideoPoster' => 'nullable|string|max:1024',
+            'differentiators_video_poster' => 'nullable|string|max:1024',
             'teamSectionEnabled'      => 'nullable|boolean',
             'differentiatorsFeatured' => 'nullable|boolean',
             'storyFeatured'           => 'nullable|boolean',
@@ -126,6 +140,62 @@ class AboutController extends Controller
             unset($validated['differentiatorsImages'], $validated['differentiators_images']);
         }
 
+        // Handle differentiatorsImages / whyChooseUsImages
+        if ($request->has('whyChooseUsImages') || $request->has('why_choose_us_images') || $request->has('differentiatorsImages') || $request->has('differentiators_images')) {
+            $rawDiffImages = $request->input('whyChooseUsImages', $request->input('why_choose_us_images', $request->input('differentiatorsImages', $request->input('differentiators_images'))));
+            $about->differentiatorsImages = AboutPage::normalizeImageGallery($rawDiffImages);
+            unset($validated['differentiatorsImages'], $validated['differentiators_images'], $validated['whyChooseUsImages'], $validated['why_choose_us_images']);
+        }
+
+        // Handle storyVideo & poster (file upload or URL)
+        if ($request->hasFile('storyVideo') || $request->hasFile('story_video')) {
+            $file = $request->file('storyVideo') ?? $request->file('story_video');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->storyVideo = asset('storage/' . $path);
+            }
+        } elseif ($request->has('storyVideo') || $request->has('story_video')) {
+            $about->storyVideo = (string) ($request->input('storyVideo') ?? $request->input('story_video') ?? '');
+        }
+
+        if ($request->hasFile('storyVideoPoster') || $request->hasFile('story_video_poster')) {
+            $file = $request->file('storyVideoPoster') ?? $request->file('story_video_poster');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->storyVideoPoster = asset('storage/' . $path);
+            }
+        } elseif ($request->has('storyVideoPoster') || $request->has('story_video_poster')) {
+            $about->storyVideoPoster = (string) ($request->input('storyVideoPoster') ?? $request->input('story_video_poster') ?? '');
+        }
+
+        // Handle whyChooseUsVideo & poster (file upload or URL)
+        if ($request->hasFile('whyChooseUsVideo') || $request->hasFile('why_choose_us_video') || $request->hasFile('differentiatorsVideo') || $request->hasFile('differentiators_video')) {
+            $file = $request->file('whyChooseUsVideo') ?? $request->file('why_choose_us_video') ?? $request->file('differentiatorsVideo') ?? $request->file('differentiators_video');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->whyChooseUsVideo = asset('storage/' . $path);
+            }
+        } elseif ($request->has('whyChooseUsVideo') || $request->has('why_choose_us_video') || $request->has('differentiatorsVideo') || $request->has('differentiators_video')) {
+            $about->whyChooseUsVideo = (string) ($request->input('whyChooseUsVideo') ?? $request->input('why_choose_us_video') ?? $request->input('differentiatorsVideo') ?? $request->input('differentiators_video') ?? '');
+        }
+
+        if ($request->hasFile('whyChooseUsVideoPoster') || $request->hasFile('why_choose_us_video_poster') || $request->hasFile('differentiatorsVideoPoster') || $request->hasFile('differentiators_video_poster')) {
+            $file = $request->file('whyChooseUsVideoPoster') ?? $request->file('why_choose_us_video_poster') ?? $request->file('differentiatorsVideoPoster') ?? $request->file('differentiators_video_poster');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->whyChooseUsVideoPoster = asset('storage/' . $path);
+            }
+        } elseif ($request->has('whyChooseUsVideoPoster') || $request->has('why_choose_us_video_poster') || $request->has('differentiatorsVideoPoster') || $request->has('differentiators_video_poster')) {
+            $about->whyChooseUsVideoPoster = (string) ($request->input('whyChooseUsVideoPoster') ?? $request->input('why_choose_us_video_poster') ?? $request->input('differentiatorsVideoPoster') ?? $request->input('differentiators_video_poster') ?? '');
+        }
+
+        unset(
+            $validated['storyVideo'], $validated['story_video'],
+            $validated['storyVideoPoster'], $validated['story_video_poster'],
+            $validated['whyChooseUsVideo'], $validated['why_choose_us_video'], $validated['differentiatorsVideo'], $validated['differentiators_video'],
+            $validated['whyChooseUsVideoPoster'], $validated['why_choose_us_video_poster'], $validated['differentiatorsVideoPoster'], $validated['differentiators_video_poster']
+        );
+
         $about->fill($validated);
 
         if ($request->has('differentiatorsFeatured') || $request->has('differentiators_featured')) {
@@ -172,6 +242,8 @@ class AboutController extends Controller
             'values_images'           => 'nullable',
             'differentiatorsImages'   => 'nullable',
             'differentiators_images'  => 'nullable',
+            'whyChooseUsImages'          => 'nullable',
+            'why_choose_us_images'       => 'nullable',
         ]);
 
         $about = AboutPage::getSingleton();
@@ -214,8 +286,8 @@ class AboutController extends Controller
             $about->valuesImages = AboutPage::normalizeImageGallery($rawValuesImages);
         }
 
-        if ($request->has('differentiatorsImages') || $request->has('differentiators_images')) {
-            $rawDiffImages = $request->input('differentiatorsImages', $request->input('differentiators_images'));
+        if ($request->has('whyChooseUsImages') || $request->has('why_choose_us_images') || $request->has('differentiatorsImages') || $request->has('differentiators_images')) {
+            $rawDiffImages = $request->input('whyChooseUsImages', $request->input('why_choose_us_images', $request->input('differentiatorsImages', $request->input('differentiators_images'))));
             $about->differentiatorsImages = AboutPage::normalizeImageGallery($rawDiffImages);
         }
 
@@ -244,6 +316,113 @@ class AboutController extends Controller
                 'values_images'         => is_array($about->valuesImages) ? $about->valuesImages : [],
                 'differentiators_images'=> is_array($about->differentiatorsImages) ? $about->differentiatorsImages : [],
                 'imageAltMap'           => (object) $altMap,
+                'whyChooseUsImages'     => is_array($about->differentiatorsImages) ? $about->differentiatorsImages : [],
+                'why_choose_us_images'  => is_array($about->differentiatorsImages) ? $about->differentiatorsImages : [],
+                'imageAltMap'           => (object) $altMap,
+            ],
+        ], 200);
+    }
+
+    /**
+     * PUT/POST /api/admin/about/videos — Auth Required
+     * Dedicated endpoint to update video URLs and video poster URLs for Story and Why Choose Us.
+     */
+    public function updateVideos(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'storyVideo'                 => 'nullable|string|max:1024',
+            'story_video'                => 'nullable|string|max:1024',
+            'storyVideoPoster'           => 'nullable|string|max:1024',
+            'story_video_poster'         => 'nullable|string|max:1024',
+            'whyChooseUsVideo'           => 'nullable|string|max:1024',
+            'why_choose_us_video'        => 'nullable|string|max:1024',
+            'whyChooseUsVideoPoster'     => 'nullable|string|max:1024',
+            'why_choose_us_video_poster' => 'nullable|string|max:1024',
+            'differentiatorsVideo'       => 'nullable|string|max:1024',
+            'differentiators_video'      => 'nullable|string|max:1024',
+            'differentiatorsVideoPoster' => 'nullable|string|max:1024',
+            'differentiators_video_poster' => 'nullable|string|max:1024',
+        ]);
+
+        $about = AboutPage::getSingleton();
+
+        // Handle storyVideo & poster (file or url)
+        if ($request->hasFile('storyVideo') || $request->hasFile('story_video')) {
+            $file = $request->file('storyVideo') ?? $request->file('story_video');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->storyVideo = asset('storage/' . $path);
+            }
+        } elseif ($request->has('storyVideo') || $request->has('story_video')) {
+            $about->storyVideo = (string) ($request->input('storyVideo') ?? $request->input('story_video') ?? '');
+        }
+
+        if ($request->hasFile('storyVideoPoster') || $request->hasFile('story_video_poster')) {
+            $file = $request->file('storyVideoPoster') ?? $request->file('story_video_poster');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->storyVideoPoster = asset('storage/' . $path);
+            }
+        } elseif ($request->has('storyVideoPoster') || $request->has('story_video_poster')) {
+            $about->storyVideoPoster = (string) ($request->input('storyVideoPoster') ?? $request->input('story_video_poster') ?? '');
+        }
+
+        // Handle whyChooseUsVideo & poster (file or url)
+        if ($request->hasFile('whyChooseUsVideo') || $request->hasFile('why_choose_us_video') || $request->hasFile('differentiatorsVideo') || $request->hasFile('differentiators_video')) {
+            $file = $request->file('whyChooseUsVideo') ?? $request->file('why_choose_us_video') ?? $request->file('differentiatorsVideo') ?? $request->file('differentiators_video');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->whyChooseUsVideo = asset('storage/' . $path);
+            }
+        } elseif ($request->has('whyChooseUsVideo') || $request->has('why_choose_us_video') || $request->has('differentiatorsVideo') || $request->has('differentiators_video')) {
+            $about->whyChooseUsVideo = (string) ($request->input('whyChooseUsVideo') ?? $request->input('why_choose_us_video') ?? $request->input('differentiatorsVideo') ?? $request->input('differentiators_video') ?? '');
+        }
+
+        if ($request->hasFile('whyChooseUsVideoPoster') || $request->hasFile('why_choose_us_video_poster') || $request->hasFile('differentiatorsVideoPoster') || $request->hasFile('differentiators_video_poster')) {
+            $file = $request->file('whyChooseUsVideoPoster') ?? $request->file('why_choose_us_video_poster') ?? $request->file('differentiatorsVideoPoster') ?? $request->file('differentiators_video_poster');
+            if ($file && $file->isValid()) {
+                $path = $file->store('uploads/about', 'public');
+                $about->whyChooseUsVideoPoster = asset('storage/' . $path);
+            }
+        } elseif ($request->has('whyChooseUsVideoPoster') || $request->has('why_choose_us_video_poster') || $request->has('differentiatorsVideoPoster') || $request->has('differentiators_video_poster')) {
+            $about->whyChooseUsVideoPoster = (string) ($request->input('whyChooseUsVideoPoster') ?? $request->input('why_choose_us_video_poster') ?? $request->input('differentiatorsVideoPoster') ?? $request->input('differentiators_video_poster') ?? '');
+        }
+
+        $about->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'About page videos updated successfully.',
+            'data'    => [
+                'storyVideo'                 => $about->storyVideo,
+                'story_video'                => $about->storyVideo,
+                'storyVideoPoster'           => $about->storyVideoPoster,
+                'story_video_poster'         => $about->storyVideoPoster,
+                'whyChooseUsVideo'           => $about->whyChooseUsVideo,
+                'why_choose_us_video'        => $about->whyChooseUsVideo,
+                'whyChooseUsVideoPoster'     => $about->whyChooseUsVideoPoster,
+                'why_choose_us_video_poster' => $about->whyChooseUsVideoPoster,
+                'differentiatorsVideo'       => $about->whyChooseUsVideo,
+                'differentiators_video'      => $about->whyChooseUsVideo,
+                'differentiatorsVideoPoster' => $about->whyChooseUsVideoPoster,
+                'differentiators_video_poster' => $about->whyChooseUsVideoPoster,
+                'story'                      => [
+                    'url'         => (string) $about->storyImage,
+                    'image'       => (string) $about->storyImage,
+                    'alt'         => (string) $about->storyImageAlt,
+                    'imageAlt'    => (string) $about->storyImageAlt,
+                    'video'       => (string) $about->storyVideo,
+                    'videoUrl'    => (string) $about->storyVideo,
+                    'videoPoster' => (string) $about->storyVideoPoster,
+                ],
+                'whyChooseUs'                => [
+                    'title'       => 'Why Choose Us',
+                    'images'      => is_array($about->differentiatorsImages) ? $about->differentiatorsImages : [],
+                    'video'       => (string) $about->whyChooseUsVideo,
+                    'videoUrl'    => (string) $about->whyChooseUsVideo,
+                    'videoPoster' => (string) $about->whyChooseUsVideoPoster,
+                    'featured'    => (bool) ($about->differentiatorsFeatured ?? false),
+                ],
             ],
         ], 200);
     }

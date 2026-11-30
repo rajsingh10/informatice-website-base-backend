@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasVideoFields;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Event extends Model
 {
+    use HasVideoFields;
+
     protected $table = 'events';
 
     protected $fillable = [
@@ -29,20 +32,54 @@ class Event extends Model
         'agenda',
         'image',
         'imageAlt',
+        'video',
+        'videoUrl',
+        'videoPoster',
         'isFeatured',
+        'is_upcoming',
         'status',
         'seo',
     ];
+
+    protected static ?bool $hasIsUpcomingCol = null;
+
+    /**
+     * Check if 'is_upcoming' column exists, attempting to add it automatically if missing.
+     */
+    public static function hasIsUpcomingColumn(): bool
+    {
+        if (static::$hasIsUpcomingCol !== null) {
+            return static::$hasIsUpcomingCol;
+        }
+
+        try {
+            if (Schema::hasColumn('events', 'is_upcoming')) {
+                return static::$hasIsUpcomingCol = true;
+            }
+
+            Schema::table('events', function ($table) {
+                $table->boolean('is_upcoming')->default(false)->after('isFeatured');
+            });
+
+            return static::$hasIsUpcomingCol = Schema::hasColumn('events', 'is_upcoming');
+        } catch (\Throwable $e) {
+            return static::$hasIsUpcomingCol = false;
+        }
+    }
 
     /**
      * Dynamically filter fillable attributes based on database columns.
      */
     public function getFillable(): array
     {
+        $this->ensureVideoColumns();
         $fillable = $this->fillable;
         try {
             if (! Schema::hasColumn($this->getTable(), 'imageAlt')) {
                 $fillable = array_values(array_diff($fillable, ['imageAlt']));
+            }
+            if (! static::hasIsUpcomingColumn()) {
+                $fillable = array_values(array_diff($fillable, ['is_upcoming']));
             }
         } catch (\Throwable $e) {
             // fallback
@@ -69,6 +106,7 @@ class Event extends Model
     protected $casts = [
         'isOnline' => 'boolean',
         'isFeatured' => 'boolean',
+        'is_upcoming' => 'boolean',
         'price' => 'float',
         'totalSeats' => 'integer',
         'availableSeats' => 'integer',
@@ -152,7 +190,9 @@ class Event extends Model
             'price' => (float) ($this->price ?? 0),
             'image' => (string) ($this->image ?? ''),
             'imageAlt' => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'isFeatured' => (bool) $this->isFeatured,
+            'is_upcoming' => (bool) ($this->is_upcoming ?? false),
         ];
     }
 
@@ -182,7 +222,9 @@ class Event extends Model
             'agenda' => is_array($this->agenda) ? array_values($this->agenda) : [],
             'image' => (string) ($this->image ?? ''),
             'imageAlt' => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'isFeatured' => (bool) $this->isFeatured,
+            'is_upcoming' => (bool) ($this->is_upcoming ?? false),
             'status' => (string) ($this->status ?? 'published'),
             'seo' => $this->resolveSeo(),
         ];
@@ -213,7 +255,9 @@ class Event extends Model
             'agenda' => is_array($this->agenda) ? array_values($this->agenda) : [],
             'image' => (string) ($this->image ?? ''),
             'imageAlt' => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'isFeatured' => (bool) $this->isFeatured,
+            'is_upcoming' => (bool) ($this->is_upcoming ?? false),
             'status' => (string) ($this->status ?? 'published'),
             'seo' => is_array($this->seo) ? $this->seo : (object) [],
             'created_at' => $this->created_at?->toISOString(),

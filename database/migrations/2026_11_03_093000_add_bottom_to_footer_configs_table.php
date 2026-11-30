@@ -11,6 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
+
+        
         Schema::table('footer_configs', function (Blueprint $table) {
             if (! Schema::hasColumn('footer_configs', 'bottom')) {
                 $table->json('bottom')->nullable()->after('customCode');

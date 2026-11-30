@@ -163,6 +163,11 @@ class BlogController extends Controller
             'conclusion'         => 'nullable|string',
             'image'              => 'nullable|string|max:1000',
             'imageAlt'           => 'nullable|string|max:500',
+            'video'              => 'nullable|string|max:1024',
+            'videoUrl'           => 'nullable|string|max:1024',
+            'video_url'          => 'nullable|string|max:1024',
+            'videoPoster'        => 'nullable|string|max:1024',
+            'video_poster'       => 'nullable|string|max:1024',
             'category'           => 'nullable|string|max:100',
             'categories'         => 'nullable',
             'author'             => 'nullable|array',
@@ -240,6 +245,7 @@ class BlogController extends Controller
             'isFeatured'   => $request->has('isFeatured') ? filter_var($request->input('isFeatured'), FILTER_VALIDATE_BOOLEAN) : false,
             'status'       => $validated['status'] ?? 'published',
             'seo'          => $validated['seo'] ?? [],
+            ...$this->extractVideoFields($request),
         ];
 
         $imageAlt = (string) ($request->input('imageAlt', $request->input('altImage', '')));
@@ -285,6 +291,11 @@ class BlogController extends Controller
             'conclusion'         => 'nullable|string',
             'image'              => 'nullable|string|max:1000',
             'imageAlt'           => 'nullable|string|max:500',
+            'video'              => 'nullable|string|max:1024',
+            'videoUrl'           => 'nullable|string|max:1024',
+            'video_url'          => 'nullable|string|max:1024',
+            'videoPoster'        => 'nullable|string|max:1024',
+            'video_poster'       => 'nullable|string|max:1024',
             'category'           => 'nullable|string|max:100',
             'categories'         => 'nullable',
             'author'             => 'nullable|array',
@@ -336,6 +347,10 @@ class BlogController extends Controller
 
         if (array_key_exists('image', $validated)) {
             $post->image = $validated['image'];
+        }
+
+        foreach ($this->extractVideoFields($request, true) as $videoKey => $videoValue) {
+            $post->{$videoKey} = $videoValue;
         }
 
         if ($request->has('imageAlt') || $request->has('altImage')) {

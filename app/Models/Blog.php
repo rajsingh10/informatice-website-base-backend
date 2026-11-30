@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasVideoFields;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Blog extends Model
 {
+    use HasVideoFields;
+
     protected $table = 'blogs';
 
     protected $fillable = [
@@ -21,6 +24,9 @@ class Blog extends Model
         'conclusion',
         'image',
         'imageAlt',
+        'video',
+        'videoUrl',
+        'videoPoster',
         'category',
         'categories',
         'author',
@@ -37,6 +43,7 @@ class Blog extends Model
      */
     public function getFillable(): array
     {
+        $this->ensureVideoColumns();
         $fillable = $this->fillable;
         try {
             if (! Schema::hasColumn($this->getTable(), 'imageAlt')) {
@@ -296,6 +303,7 @@ class Blog extends Model
             'conclusion'   => $this->getConclusionText(),
             'image'        => (string) ($this->image ?? ''),
             'imageAlt'     => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'category'     => (string) ($this->category ?? 'General'),
             'categories'   => $this->getCategoriesList(),
             'author'       => [
@@ -327,6 +335,7 @@ class Blog extends Model
             'conclusion'   => $this->getConclusionText(),
             'image'        => (string) ($this->image ?? ''),
             'imageAlt'     => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'category'     => (string) ($this->category ?? 'General'),
             'categories'   => $this->getCategoriesList(),
             'author'       => [
@@ -360,6 +369,7 @@ class Blog extends Model
             'conclusion'   => $this->getConclusionText(),
             'image'        => (string) ($this->image ?? ''),
             'imageAlt'     => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'category'     => (string) ($this->category ?? 'General'),
             'categories'   => $this->getCategoriesList(),
             'author'       => [

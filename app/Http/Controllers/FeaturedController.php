@@ -198,12 +198,14 @@ class FeaturedController extends Controller
 
             if ($about->storyFeatured) {
                 $aboutFeatured['story'] = [
-                    'id'         => 'about-story',
-                    'title'      => (string) $about->storyTitle,
-                    'content'    => (string) $about->storyContent,
-                    'image'      => (string) $about->storyImage,
-                    'imageAlt'   => (string) $about->storyImageAlt,
-                    'isFeatured' => true,
+                    'id'          => 'about-story',
+                    'title'       => (string) $about->storyTitle,
+                    'content'     => (string) $about->storyContent,
+                    'image'       => (string) $about->storyImage,
+                    'imageAlt'    => (string) $about->storyImageAlt,
+                    'video'       => (string) $about->storyVideo,
+                    'videoPoster' => (string) $about->storyVideoPoster,
+                    'isFeatured'  => true,
                 ];
                 $aboutFeatured['items'][] = [
                     'section'    => 'story',
@@ -228,13 +230,18 @@ class FeaturedController extends Controller
             }
 
             if ($about->differentiatorsFeatured) {
-                $aboutFeatured['differentiators'] = [
-                    'id'         => 'about-differentiators',
-                    'title'      => 'Why Choose Us / Differentiators',
-                    'stats'      => is_array($about->stats) ? $about->stats : [],
-                    'milestones' => is_array($about->milestones) ? $about->milestones : [],
-                    'isFeatured' => true,
+                $diffData = [
+                    'id'          => 'about-differentiators',
+                    'title'       => 'Why Choose Us / Differentiators',
+                    'images'      => is_array($about->differentiatorsImages) ? $about->differentiatorsImages : [],
+                    'video'       => (string) $about->whyChooseUsVideo,
+                    'videoPoster' => (string) $about->whyChooseUsVideoPoster,
+                    'stats'       => is_array($about->stats) ? $about->stats : [],
+                    'milestones'  => is_array($about->milestones) ? $about->milestones : [],
+                    'isFeatured'  => true,
                 ];
+                $aboutFeatured['differentiators'] = $diffData;
+                $aboutFeatured['whyChooseUs']     = $diffData;
                 $aboutFeatured['items'][] = [
                     'section'    => 'differentiators',
                     'title'      => 'Differentiators',
@@ -445,12 +452,14 @@ class FeaturedController extends Controller
 
             if ($about->storyFeatured) {
                 $aboutFeatured['story'] = [
-                    'id'         => 'about-story',
-                    'title'      => (string) $about->storyTitle,
-                    'content'    => (string) $about->storyContent,
-                    'image'      => (string) $about->storyImage,
-                    'imageAlt'   => (string) $about->storyImageAlt,
-                    'isFeatured' => true,
+                    'id'          => 'about-story',
+                    'title'       => (string) $about->storyTitle,
+                    'content'     => (string) $about->storyContent,
+                    'image'       => (string) $about->storyImage,
+                    'imageAlt'    => (string) $about->storyImageAlt,
+                    'video'       => (string) $about->storyVideo,
+                    'videoPoster' => (string) $about->storyVideoPoster,
+                    'isFeatured'  => true,
                 ];
                 $aboutFeatured['items'][] = [
                     'section'    => 'story',
@@ -475,13 +484,18 @@ class FeaturedController extends Controller
             }
 
             if ($about->differentiatorsFeatured) {
-                $aboutFeatured['differentiators'] = [
-                    'id'         => 'about-differentiators',
-                    'title'      => 'Why Choose Us / Differentiators',
-                    'stats'      => is_array($about->stats) ? $about->stats : [],
-                    'milestones' => is_array($about->milestones) ? $about->milestones : [],
-                    'isFeatured' => true,
+                $diffData = [
+                    'id'          => 'about-differentiators',
+                    'title'       => 'Why Choose Us / Differentiators',
+                    'images'      => is_array($about->differentiatorsImages) ? $about->differentiatorsImages : [],
+                    'video'       => (string) $about->whyChooseUsVideo,
+                    'videoPoster' => (string) $about->whyChooseUsVideoPoster,
+                    'stats'       => is_array($about->stats) ? $about->stats : [],
+                    'milestones'  => is_array($about->milestones) ? $about->milestones : [],
+                    'isFeatured'  => true,
                 ];
+                $aboutFeatured['differentiators'] = $diffData;
+                $aboutFeatured['whyChooseUs']     = $diffData;
                 $aboutFeatured['items'][] = [
                     'section'    => 'differentiators',
                     'title'      => 'Differentiators',

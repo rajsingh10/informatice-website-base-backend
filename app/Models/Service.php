@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasVideoFields;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Service extends Model
 {
+    use HasVideoFields;
+
     protected $table = 'services';
 
     protected $fillable = [
@@ -19,6 +22,9 @@ class Service extends Model
         'icon',
         'image',
         'imageAlt',
+        'video',
+        'videoUrl',
+        'videoPoster',
         'features',
         'deliverables',
         'order',
@@ -32,6 +38,7 @@ class Service extends Model
      */
     public function getFillable(): array
     {
+        $this->ensureVideoColumns();
         $fillable = $this->fillable;
         try {
             if (! Schema::hasColumn($this->getTable(), 'imageAlt')) {
@@ -136,6 +143,7 @@ class Service extends Model
             'icon'             => (string) ($this->icon ?? 'Globe'),
             'image'            => (string) ($this->image ?? ''),
             'imageAlt'         => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'features'         => is_array($this->features) ? array_values($this->features) : [],
             'isFeatured'       => (bool) $this->isFeatured,
         ];
@@ -156,6 +164,7 @@ class Service extends Model
             'icon'             => (string) ($this->icon ?? 'Globe'),
             'image'            => (string) ($this->image ?? ''),
             'imageAlt'         => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'features'         => is_array($this->features) ? array_values($this->features) : [],
             'deliverables'     => is_array($this->deliverables) ? array_values($this->deliverables) : [],
             'order'            => (int) $this->order,
@@ -180,6 +189,7 @@ class Service extends Model
             'icon'             => (string) ($this->icon ?? 'Globe'),
             'image'            => (string) ($this->image ?? ''),
             'imageAlt'         => (string) ($this->imageAlt ?? ''),
+            ...$this->videoPayload(),
             'features'         => is_array($this->features) ? array_values($this->features) : [],
             'deliverables'     => is_array($this->deliverables) ? array_values($this->deliverables) : [],
             'order'            => (int) $this->order,

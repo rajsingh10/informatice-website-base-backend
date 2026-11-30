@@ -140,15 +140,14 @@ class InquiryController extends Controller
 
     /**
      * POST /public/contact/inquiry & /api/public/contact/inquiry — No Auth
-     * Visitor form submission.
+     * Visitor consultation / inquiry form submission.
      * Rules:
-     * - name, email, message required.
-     * - phone and serviceInterested optional.
-     * - Email format and message length (max 2000) validated.
+     * - name required; phone (or contactNumber) required unless email is provided.
+     * - email, serviceInterested, consultationMode, preferredTimeSlot, message optional.
      * - website is a hidden honeypot field; if non-empty, return 201 but discard silently.
      * - Save to DB first, then send notification email to the admin address.
-     * - Response 201: { "success": true, "message": "Thank you! Your message has been received." }
      */
+    
     public function submitInquiry(Request $request): JsonResponse
     {
         // 1. Honeypot check: spambot field filled out
@@ -160,59 +159,93 @@ class InquiryController extends Controller
             ], 201);
         }
 
+        // Normalize field aliases before validation
+        $input = $request->all();
+        if (empty($input['phone'])) {
+            $input['phone'] = $request->input('contactNumber') ?? $request->input('contact_number');
+        }
+        if (empty($input['serviceInterested'])) {
+            $input['serviceInterested'] = $request->input('service_interested')
+                ?? $request->input('serviceOfInterest')
+                ?? $request->input('service_of_interest')
+                ?? $request->input('service');
+        }
+        if (empty($input['consultationMode'])) {
+            $input['consultationMode'] = $request->input('consultation_mode');
+        }
+        if (empty($input['preferredTimeSlot'])) {
+            $input['preferredTimeSlot'] = $request->input('preferred_time_slot')
+                ?? $request->input('timeSlot')
+                ?? $request->input('time_slot');
+        }
+
         // 2. Validate input fields
-        $validated = $request->validate([
+        $validator = validator($input, [
             'name'              => ['required', 'string', 'max:255'],
-            'email'             => ['required', 'string', 'email', 'max:255'],
-            'message'           => ['required', 'string', 'max:2000'],
-            'phone'             => ['nullable', 'string', 'max:50'],
+            'phone'             => ['required_without:email', 'nullable', 'string', 'max:50'],
+            'email'             => ['nullable', 'string', 'email', 'max:255'],
+            'message'           => ['nullable', 'string', 'max:2000'],
             'serviceInterested' => ['nullable', 'string', 'max:255'],
-            'service_interested'=> ['nullable', 'string', 'max:255'],
+            'consultationMode'  => ['nullable', 'string', 'max:150'],
+            'preferredTimeSlot' => ['nullable', 'string', 'max:150'],
             'website'           => ['nullable', 'string'],
         ], [
-            'name.required'    => 'The name field is required.',
-            'email.required'   => 'The email field is required.',
-            'email.email'      => 'The email must be a valid email address.',
-            'message.required' => 'The message field is required.',
-            'message.max'      => 'The message may not be greater than 2000 characters.',
+            'name.required'           => 'The name field is required.',
+            'phone.required_without'  => 'The contact number field is required.',
+            'email.email'             => 'The email must be a valid email address.',
+            'message.max'             => 'The message may not be greater than 2000 characters.',
         ]);
 
-        $serviceInterested = $request->input('serviceInterested')
-            ?? $request->input('service_interested')
-            ?? $request->input('service');
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation error.',
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
 
         // 3. Save to database first
         $inquiry = Inquiry::create([
             'name'              => trim($validated['name']),
-            'email'             => strtolower(trim($validated['email'])),
-            'phone'             => $request->filled('phone') ? trim($request->input('phone')) : null,
-            'serviceInterested' => ! empty($serviceInterested) ? trim($serviceInterested) : null,
-            'message'           => trim($validated['message']),
+            'email'             => ! empty($validated['email']) ? strtolower(trim($validated['email'])) : null,
+            'phone'             => ! empty($validated['phone']) ? trim($validated['phone']) : null,
+            'serviceInterested' => ! empty($validated['serviceInterested']) ? trim($validated['serviceInterested']) : null,
+            'consultationMode'  => ! empty($validated['consultationMode']) ? trim($validated['consultationMode']) : null,
+            'preferredTimeSlot' => ! empty($validated['preferredTimeSlot']) ? trim($validated['preferredTimeSlot']) : null,
+            'message'           => ! empty($validated['message']) ? trim($validated['message']) : null,
             'status'            => Inquiry::STATUS_NEW,
             'ipAddress'         => $request->ip(),
             'userAgent'         => $request->userAgent(),
         ]);
 
-        // 4. Send notification email to admin address (do not fail the request if email sending fails)
+        // 4. Send notification email to owner/admin address (do not fail the request if email sending fails)
+        $emailSent = false;
         try {
-            $adminEmail = SiteSetting::getSingleton()->email;
-            if (! $adminEmail) {
-                $adminEmail = User::where('is_admin', true)->value('email')
-                    ?? config('mail.from.address')
-                    ?? 'admin@example.com';
-            }
+            $adminEmail = config('mail.owner_email')
+                ?: SiteSetting::getSingleton()->email
+                ?: User::where('is_admin', true)->value('email')
+                ?: config('mail.from.address');
 
             if ($adminEmail) {
                 Mail::to($adminEmail)->send(new NewInquiryNotification($inquiry));
+                $emailSent = true;
+                Log::info('Inquiry email dispatched', [
+                    'to'     => $adminEmail,
+                    'mailer' => config('mail.default'),
+                ]);
             }
         } catch (\Throwable $e) {
             Log::warning('Inquiry notification email failed to send: ' . $e->getMessage());
         }
 
-        // 5. Response 201 exactly as specified
+        // 5. Response 201 with created inquiry payload
         return response()->json([
-            'success' => true,
-            'message' => 'Thank you! Your message has been received.',
+            'success'   => true,
+            'message'   => 'Thank you! Your message has been received.',
+            'emailSent' => $emailSent,
+            'data'      => $inquiry->toPublicPayload(),
         ], 201);
     }
 

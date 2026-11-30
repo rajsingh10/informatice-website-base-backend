@@ -18,6 +18,8 @@ class AboutPage extends Model
         'heroImageAlt',
         'storyImage',
         'storyImageAlt',
+        'storyVideo',
+        'storyVideoPoster',
         'mission',
         'vision',
         'values',
@@ -26,6 +28,8 @@ class AboutPage extends Model
         'images',
         'valuesImages',
         'differentiatorsImages',
+        'whyChooseUsVideo',
+        'whyChooseUsVideoPoster',
         'teamSectionEnabled',
         'differentiatorsFeatured',
         'storyFeatured',
@@ -46,7 +50,7 @@ class AboutPage extends Model
     ];
 
     /**
-     * Default About page content payload.
+     * Default About page content payload (empty dynamic template).
      */
     public static function defaults(): array
     {
@@ -165,10 +169,31 @@ class AboutPage extends Model
                     'alt' => 'Agile Sprints',
                 ],
             ],
+            'badge'                   => '',
+            'title'                   => '',
+            'tagline'                 => '',
+            'storyTitle'              => '',
+            'storyContent'            => '',
+            'heroImage'               => '',
+            'heroImageAlt'            => '',
+            'storyImage'              => '',
+            'storyImageAlt'           => '',
+            'storyVideo'              => '',
+            'storyVideoPoster'        => '',
+            'mission'                 => '',
+            'vision'                  => '',
+            'values'                  => [],
+            'milestones'              => [],
+            'stats'                   => [],
+            'images'                  => [],
+            'valuesImages'            => [],
+            'differentiatorsImages'   => [],
+            'whyChooseUsVideo'        => '',
+            'whyChooseUsVideoPoster'  => '',
             'teamSectionEnabled'      => true,
-            'differentiatorsFeatured' => true,
-            'storyFeatured'           => true,
-            'valuesFeatured'          => true,
+            'differentiatorsFeatured' => false,
+            'storyFeatured'           => false,
+            'valuesFeatured'          => false,
         ];
     }
 
@@ -187,6 +212,26 @@ class AboutPage extends Model
                 if (! \Illuminate\Support\Facades\Schema::hasColumn('about_pages', 'differentiatorsImages')) {
                     \Illuminate\Support\Facades\Schema::table('about_pages', function (\Illuminate\Database\Schema\Blueprint $table) {
                         $table->longText('differentiatorsImages')->nullable()->after('valuesImages');
+                    });
+                }
+                if (! \Illuminate\Support\Facades\Schema::hasColumn('about_pages', 'storyVideo')) {
+                    \Illuminate\Support\Facades\Schema::table('about_pages', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->text('storyVideo')->nullable()->after('storyImageAlt');
+                    });
+                }
+                if (! \Illuminate\Support\Facades\Schema::hasColumn('about_pages', 'storyVideoPoster')) {
+                    \Illuminate\Support\Facades\Schema::table('about_pages', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->string('storyVideoPoster', 1024)->nullable()->after('storyVideo');
+                    });
+                }
+                if (! \Illuminate\Support\Facades\Schema::hasColumn('about_pages', 'whyChooseUsVideo')) {
+                    \Illuminate\Support\Facades\Schema::table('about_pages', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->text('whyChooseUsVideo')->nullable()->after('differentiatorsImages');
+                    });
+                }
+                if (! \Illuminate\Support\Facades\Schema::hasColumn('about_pages', 'whyChooseUsVideoPoster')) {
+                    \Illuminate\Support\Facades\Schema::table('about_pages', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->string('whyChooseUsVideoPoster', 1024)->nullable()->after('whyChooseUsVideo');
                     });
                 }
             }
@@ -250,7 +295,7 @@ class AboutPage extends Model
      */
     public function getNormalizedImages(): array
     {
-        $raw = is_array($this->images) ? $this->images : static::defaults()['images'];
+        $raw = is_array($this->images) ? $this->images : [];
         $normalized = [];
 
         foreach ($raw as $index => $item) {
@@ -468,7 +513,6 @@ class AboutPage extends Model
      */
     public function toPayload(): array
     {
-        $defaults = static::defaults();
         $altMap = $this->getImageAltMap();
 
         // Active layout
@@ -487,32 +531,59 @@ class AboutPage extends Model
             $seoData['title'] = (string) ($this->title ?? 'About Us');
         }
         if (empty($seoData['description'])) {
-            $seoData['description'] = (string) ($this->tagline ?? $defaults['tagline']);
+            $seoData['description'] = (string) ($this->tagline ?? '');
         }
         // Merge imageAltMap into SEO data if SEO map is empty
         if (empty($seoData['imageAltMap']) || (is_object($seoData['imageAltMap']) && empty((array)$seoData['imageAltMap']))) {
             $seoData['imageAltMap'] = (object) $altMap;
         }
 
+        $storyImg = (string) ($this->storyImage ?? '');
+        $storyAlt = (string) ($this->storyImageAlt ?? '');
+        $storyVid = (string) ($this->storyVideo ?? '');
+        $storyVidPoster = (string) ($this->storyVideoPoster ?? '');
+
+        $diffImages = is_array($this->differentiatorsImages) ? $this->differentiatorsImages : [];
+        $whyChooseUsVid = (string) ($this->whyChooseUsVideo ?? '');
+        $whyChooseUsVidPoster = (string) ($this->whyChooseUsVideoPoster ?? '');
+
+        $whyChooseUsData = [
+            'title'       => 'Why Choose Us',
+            'images'      => $diffImages,
+            'video'       => $whyChooseUsVid,
+            'videoUrl'    => $whyChooseUsVid,
+            'videoPoster' => $whyChooseUsVidPoster,
+            'featured'    => (bool) ($this->differentiatorsFeatured ?? false),
+        ];
+
         return [
-            'badge'              => (string) ($this->badge ?? $defaults['badge']),
-            'title'              => (string) ($this->title ?? $defaults['title']),
-            'tagline'            => (string) ($this->tagline ?? $defaults['tagline']),
-            'storyTitle'         => (string) ($this->storyTitle ?? $defaults['storyTitle']),
-            'storyContent'       => (string) ($this->storyContent ?? $defaults['storyContent']),
+            'badge'                   => (string) ($this->badge ?? ''),
+            'title'                   => (string) ($this->title ?? ''),
+            'tagline'                 => (string) ($this->tagline ?? ''),
+            'storyTitle'              => (string) ($this->storyTitle ?? ''),
+            'storyContent'            => (string) ($this->storyContent ?? ''),
             // Structured hero image with direct alt attribute
-            'heroImage'          => (string) ($this->heroImage ?? $defaults['heroImage']),
-            'heroImageAlt'       => (string) ($this->heroImageAlt ?? $defaults['heroImageAlt']),
-            'hero'               => [
-                'url' => (string) ($this->heroImage ?? $defaults['heroImage']),
-                'alt' => (string) ($this->heroImageAlt ?? $defaults['heroImageAlt']),
+            'heroImage'               => (string) ($this->heroImage ?? ''),
+            'heroImageAlt'            => (string) ($this->heroImageAlt ?? ''),
+            'hero'                    => [
+                'url' => (string) ($this->heroImage ?? ''),
+                'alt' => (string) ($this->heroImageAlt ?? ''),
             ],
-            // Structured story image with direct alt attribute
-            'storyImage'         => (string) ($this->storyImage ?? $defaults['storyImage']),
-            'storyImageAlt'      => (string) ($this->storyImageAlt ?? $defaults['storyImageAlt']),
-            'story'              => [
-                'url' => (string) ($this->storyImage ?? $defaults['storyImage']),
-                'alt' => (string) ($this->storyImageAlt ?? $defaults['storyImageAlt']),
+            // Structured story image & video with direct alt attribute
+            'storyImage'              => $storyImg,
+            'storyImageAlt'           => $storyAlt,
+            'storyVideo'              => $storyVid,
+            'story_video'             => $storyVid,
+            'storyVideoPoster'        => $storyVidPoster,
+            'story_video_poster'      => $storyVidPoster,
+            'story'                   => [
+                'url'         => $storyImg,
+                'image'       => $storyImg,
+                'alt'         => $storyAlt,
+                'imageAlt'    => $storyAlt,
+                'video'       => $storyVid,
+                'videoUrl'    => $storyVid,
+                'videoPoster' => $storyVidPoster,
             ],
             'mission'            => (string) ($this->mission ?? $defaults['mission']),
             'vision'             => (string) ($this->vision ?? $defaults['vision']),
@@ -524,17 +595,40 @@ class AboutPage extends Model
             'differentiatorsImages' => is_array($this->differentiatorsImages) ? $this->differentiatorsImages : (is_array($defaults['differentiatorsImages'] ?? null) ? $defaults['differentiatorsImages'] : []),
             'values_images'      => is_array($this->valuesImages) ? $this->valuesImages : (is_array($defaults['valuesImages'] ?? null) ? $defaults['valuesImages'] : []),
             'differentiators_images' => is_array($this->differentiatorsImages) ? $this->differentiatorsImages : (is_array($defaults['differentiatorsImages'] ?? null) ? $defaults['differentiatorsImages'] : []),
+            'mission'                 => (string) ($this->mission ?? ''),
+            'vision'                  => (string) ($this->vision ?? ''),
+            'values'                  => is_array($this->values) ? $this->values : [],
+            'milestones'              => is_array($this->milestones) ? $this->milestones : [],
+            'stats'                   => is_array($this->stats) ? $this->stats : [],
+            'images'                  => $this->getNormalizedImages(),
+            'valuesImages'            => is_array($this->valuesImages) ? $this->valuesImages : [],
+            'differentiatorsImages'   => $diffImages,
+            'values_images'           => is_array($this->valuesImages) ? $this->valuesImages : [],
+            'differentiators_images'  => $diffImages,
+            // Why Choose Us naming aliases & video
+            'whyChooseUsImages'          => $diffImages,
+            'why_choose_us_images'       => $diffImages,
+            'whyChooseUsVideo'           => $whyChooseUsVid,
+            'why_choose_us_video'        => $whyChooseUsVid,
+            'whyChooseUsVideoPoster'     => $whyChooseUsVidPoster,
+            'why_choose_us_video_poster' => $whyChooseUsVidPoster,
+            'differentiatorsVideo'       => $whyChooseUsVid,
+            'differentiators_video'      => $whyChooseUsVid,
+            'differentiatorsVideoPoster' => $whyChooseUsVidPoster,
+            'differentiators_video_poster' => $whyChooseUsVidPoster,
+            'whyChooseUs'                => $whyChooseUsData,
+            'why_choose_us'              => $whyChooseUsData,
             'imageAltMap'             => (object) $altMap,
-            'teamSectionEnabled'      => (bool) $this->teamSectionEnabled,
-            'differentiatorsFeatured' => (bool) ($this->differentiatorsFeatured ?? true),
-            'storyFeatured'           => (bool) ($this->storyFeatured ?? true),
-            'valuesFeatured'          => (bool) ($this->valuesFeatured ?? true),
-            'differentiators_featured'=> (bool) ($this->differentiatorsFeatured ?? true),
-            'story_featured'          => (bool) ($this->storyFeatured ?? true),
-            'values_featured'         => (bool) ($this->valuesFeatured ?? true),
+            'teamSectionEnabled'      => (bool) ($this->teamSectionEnabled ?? true),
+            'differentiatorsFeatured' => (bool) ($this->differentiatorsFeatured ?? false),
+            'storyFeatured'           => (bool) ($this->storyFeatured ?? false),
+            'valuesFeatured'          => (bool) ($this->valuesFeatured ?? false),
+            'differentiators_featured'=> (bool) ($this->differentiatorsFeatured ?? false),
+            'story_featured'          => (bool) ($this->storyFeatured ?? false),
+            'values_featured'         => (bool) ($this->valuesFeatured ?? false),
             'layout'                  => $layoutData,
-            'seo'                => $seoData,
-            'updatedAt'          => $this->updated_at?->toISOString(),
+            'seo'                     => $seoData,
+            'updatedAt'               => $this->updated_at?->toISOString(),
         ];
     }
 }

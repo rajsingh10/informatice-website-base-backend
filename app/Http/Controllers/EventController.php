@@ -48,6 +48,10 @@ class EventController extends Controller
             $query->where('isFeatured', filter_var($request->query('featured', $request->query('isFeatured')), FILTER_VALIDATE_BOOLEAN));
         }
 
+        if (($request->has('is_upcoming') || $request->has('isUpcoming')) && Event::hasIsUpcomingColumn()) {
+            $query->where('is_upcoming', filter_var($request->query('is_upcoming', $request->query('isUpcoming')), FILTER_VALIDATE_BOOLEAN));
+        }
+
         if ($request->has('isOnline')) {
             $query->where('isOnline', filter_var($request->query('isOnline'), FILTER_VALIDATE_BOOLEAN));
         }
@@ -137,6 +141,10 @@ class EventController extends Controller
             $query->where('isFeatured', filter_var($request->query('featured', $request->query('isFeatured')), FILTER_VALIDATE_BOOLEAN));
         }
 
+        if (($request->has('is_upcoming') || $request->has('isUpcoming')) && Event::hasIsUpcomingColumn()) {
+            $query->where('is_upcoming', filter_var($request->query('is_upcoming', $request->query('isUpcoming')), FILTER_VALIDATE_BOOLEAN));
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->query('status'));
         }
@@ -220,7 +228,14 @@ class EventController extends Controller
             'agenda.*.topic' => 'nullable|string|max:255',
             'image' => 'nullable|string|max:1000',
             'imageAlt' => 'nullable|string|max:500',
+            'video' => 'nullable|string|max:1024',
+            'videoUrl' => 'nullable|string|max:1024',
+            'video_url' => 'nullable|string|max:1024',
+            'videoPoster' => 'nullable|string|max:1024',
+            'video_poster' => 'nullable|string|max:1024',
             'isFeatured' => 'nullable|boolean',
+            'is_upcoming' => 'nullable',
+            'isUpcoming' => 'nullable',
             'status' => 'nullable|in:published,draft,scheduled,archived',
             'seo' => 'nullable|array',
         ]);
@@ -280,7 +295,14 @@ class EventController extends Controller
             'isFeatured' => $request->has('isFeatured') ? filter_var($request->input('isFeatured'), FILTER_VALIDATE_BOOLEAN) : false,
             'status' => $validated['status'] ?? 'published',
             'seo' => $validated['seo'] ?? [],
+            ...$this->extractVideoFields($request),
         ];
+
+        if (Event::hasIsUpcomingColumn()) {
+            $createData['is_upcoming'] = ($request->has('is_upcoming') || $request->has('isUpcoming'))
+                ? filter_var($request->input('is_upcoming', $request->input('isUpcoming')), FILTER_VALIDATE_BOOLEAN)
+                : false;
+        }
 
         if (\Illuminate\Support\Facades\Schema::hasColumn('events', 'imageAlt')) {
             $createData['imageAlt'] = $imageAlt;
@@ -334,7 +356,14 @@ class EventController extends Controller
             'agenda.*.topic' => 'nullable|string|max:255',
             'image' => 'nullable|string|max:1000',
             'imageAlt' => 'nullable|string|max:500',
+            'video' => 'nullable|string|max:1024',
+            'videoUrl' => 'nullable|string|max:1024',
+            'video_url' => 'nullable|string|max:1024',
+            'videoPoster' => 'nullable|string|max:1024',
+            'video_poster' => 'nullable|string|max:1024',
             'isFeatured' => 'nullable|boolean',
+            'is_upcoming' => 'nullable',
+            'isUpcoming' => 'nullable',
             'status' => 'nullable|in:published,draft,scheduled,archived',
             'seo' => 'nullable|array',
         ]);
@@ -412,6 +441,15 @@ class EventController extends Controller
         if ($request->has('isFeatured')) {
             $validated['isFeatured'] = filter_var($request->input('isFeatured'), FILTER_VALIDATE_BOOLEAN);
         }
+
+        if (($request->has('is_upcoming') || $request->has('isUpcoming')) && Event::hasIsUpcomingColumn()) {
+            $validated['is_upcoming'] = filter_var($request->input('is_upcoming', $request->input('isUpcoming')), FILTER_VALIDATE_BOOLEAN);
+        } else {
+            unset($validated['is_upcoming'], $validated['isUpcoming']);
+        }
+
+        $validated = array_merge($validated, $this->extractVideoFields($request, true));
+        unset($validated['video_url'], $validated['video_poster']);
 
         $event->update($validated);
 

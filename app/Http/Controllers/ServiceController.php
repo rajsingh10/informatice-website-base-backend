@@ -164,6 +164,11 @@ class ServiceController extends Controller
             'image'            => 'sometimes|nullable|string|max:1024',
             'imageAlt'         => 'sometimes|nullable|string|max:500',
             'altImage'         => 'sometimes|nullable|string|max:500',
+            'video'            => 'sometimes|nullable|string|max:1024',
+            'videoUrl'         => 'sometimes|nullable|string|max:1024',
+            'video_url'        => 'sometimes|nullable|string|max:1024',
+            'videoPoster'      => 'sometimes|nullable|string|max:1024',
+            'video_poster'     => 'sometimes|nullable|string|max:1024',
             'features'         => 'sometimes|nullable|array',
             'features.*'       => 'string',
             'deliverables'     => 'sometimes|nullable|array',
@@ -197,6 +202,7 @@ class ServiceController extends Controller
             'isFeatured'       => $request->has('isFeatured') ? filter_var($request->input('isFeatured'), FILTER_VALIDATE_BOOLEAN) : false,
             'isPublished'      => $request->has('isPublished') ? filter_var($request->input('isPublished'), FILTER_VALIDATE_BOOLEAN) : true,
             'seo'              => $request->input('seo', []),
+            ...$this->extractVideoFields($request),
         ];
 
         if (\Illuminate\Support\Facades\Schema::hasColumn('services', 'imageAlt')) {
@@ -241,6 +247,11 @@ class ServiceController extends Controller
             'image'            => 'sometimes|nullable|string|max:1024',
             'imageAlt'         => 'sometimes|nullable|string|max:500',
             'altImage'         => 'sometimes|nullable|string|max:500',
+            'video'            => 'sometimes|nullable|string|max:1024',
+            'videoUrl'         => 'sometimes|nullable|string|max:1024',
+            'video_url'        => 'sometimes|nullable|string|max:1024',
+            'videoPoster'      => 'sometimes|nullable|string|max:1024',
+            'video_poster'     => 'sometimes|nullable|string|max:1024',
             'features'         => 'sometimes|nullable|array',
             'features.*'       => 'string',
             'deliverables'     => 'sometimes|nullable|array',
@@ -251,7 +262,7 @@ class ServiceController extends Controller
             'seo'              => 'sometimes|nullable|array',
         ]);
 
-        $data = $request->only([
+        $data = array_merge($request->only([
             'title',
             'category',
             'shortDescription',
@@ -262,7 +273,7 @@ class ServiceController extends Controller
             'deliverables',
             'order',
             'seo',
-        ]);
+        ]), $this->extractVideoFields($request, true));
 
         if ($request->has('imageAlt') || $request->has('altImage')) {
             $imageAlt = (string) $request->input('imageAlt', $request->input('altImage', ''));

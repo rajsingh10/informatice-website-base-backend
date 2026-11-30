@@ -152,6 +152,142 @@ class TestimonialController extends Controller
     }
 
     /**
+     * Process media input (file upload, base64 data URI, or regular URL)
+     * and return a valid public URL.
+     */
+    protected function processMediaInput(Request $request, array $fieldKeys, string $subfolder = 'testimonials', string $defaultExt = 'mp4'): ?string
+    {
+        // 1. Check for uploaded files in request
+        foreach ($fieldKeys as $key) {
+            if ($request->hasFile($key)) {
+                $file = $request->file($key);
+                $ext = $file->guessExtension() ?: $file->getClientOriginalExtension() ?: $defaultExt;
+                $filename = uniqid('media_') . '.' . $ext;
+                $destDir = public_path('uploads/' . $subfolder);
+                if (! file_exists($destDir)) {
+                    @mkdir($destDir, 0755, true);
+                }
+                $file->move($destDir, $filename);
+                $relPath = 'uploads/' . $subfolder . '/' . $filename;
+                if (class_exists(\App\Http\Controllers\Admin\AuthController::class)) {
+                    return \App\Http\Controllers\Admin\AuthController::publicFileUrl($relPath);
+                }
+                return asset($relPath);
+            }
+        }
+
+        // 2. Check for string input (base64 Data URL or standard URL)
+        foreach ($fieldKeys as $key) {
+            $val = $request->input($key);
+            if (! is_string($val) || trim($val) === '') {
+                continue;
+            }
+            $val = trim($val);
+
+            // If it's a base64 Data URL (e.g. data:video/mp4;base64,... or data:image/png;base64,...)
+            if (preg_match('/^data:([^;]+);base64,(.+)$/s', $val, $matches)) {
+                $mimeType = strtolower(trim($matches[1]));
+                $base64Data = $matches[2];
+                $binary = base64_decode($base64Data, true);
+
+                if ($binary !== false) {
+                    $mimeMap = [
+                        'video/mp4' => 'mp4',
+                        'video/webm' => 'webm',
+                        'video/ogg' => 'ogv',
+                        'video/quicktime' => 'mov',
+                        'video/x-msvideo' => 'avi',
+                        'image/jpeg' => 'jpg',
+                        'image/png' => 'png',
+                        'image/webp' => 'webp',
+                        'image/gif' => 'gif',
+                        'image/svg+xml' => 'svg',
+                    ];
+                    $ext = $mimeMap[$mimeType] ?? $defaultExt;
+                    $filename = uniqid('media_') . '.' . $ext;
+                    $destDir = public_path('uploads/' . $subfolder);
+                    if (! file_exists($destDir)) {
+                        @mkdir($destDir, 0755, true);
+                    }
+                    file_put_contents($destDir . '/' . $filename, $binary);
+                    $relPath = 'uploads/' . $subfolder . '/' . $filename;
+                    if (class_exists(\App\Http\Controllers\Admin\AuthController::class)) {
+                        return \App\Http\Controllers\Admin\AuthController::publicFileUrl($relPath);
+                    }
+                    return asset($relPath);
+                }
+            }
+
+            // Normal URL or string path
+            return $val;
+        }
+
+        return null;
+    }
+
+    /**
+     * Public submit a testimonial (no auth required).
+     * Defaults isPublished=false so admin must approve.
+     */
+    public function storePublic(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), Testimonial::validationRules(false));
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation error.',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $data = $validator->validated();
+
+        // Process video & videoPoster (supports file upload, base64 data URI, or URL string)
+        $videoUrl = $this->processMediaInput($request, ['video', 'videoUrl', 'video_url'], 'testimonials', 'mp4');
+        if ($videoUrl !== null) {
+            $data['video'] = $videoUrl;
+            $data['videoUrl'] = $videoUrl;
+        }
+
+        $videoPoster = $this->processMediaInput($request, ['videoPoster', 'video_poster'], 'testimonials', 'webp');
+        if ($videoPoster !== null) {
+            $data['videoPoster'] = $videoPoster;
+        }
+
+        // Process photo (supports file upload, base64 data URI, or URL string)
+        $photoUrl = $this->processMediaInput($request, ['photo', 'avatar', 'image'], 'testimonials', 'jpg');
+        if ($photoUrl !== null) {
+            $data['photo'] = $photoUrl;
+        }
+
+        if (! isset($data['order']) || $data['order'] === null) {
+            $maxOrder = Testimonial::max('order');
+            $data['order'] = $maxOrder !== null ? $maxOrder + 1 : 1;
+        }
+
+        if (! isset($data['rating']) || $data['rating'] === null) {
+            $data['rating'] = 5;
+        }
+
+        // Public submissions default to not featured, not published (pending admin approval)
+        $data['isFeatured'] = filter_var($data['isFeatured'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        $data['isPublished'] = false;
+
+        if (empty($data['metric']) || ! is_array($data['metric'])) {
+            $data['metric'] = Testimonial::defaultMetric();
+        }
+
+        $testimonial = Testimonial::create($data);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Testimonial submitted successfully. It will be visible after admin approval.',
+            'data' => $testimonial->toPublicPayload(),
+        ], 201);
+    }
+
+    /**
      * Admin create a new testimonial.
      */
     public function store(Request $request): JsonResponse
@@ -167,6 +303,24 @@ class TestimonialController extends Controller
         }
 
         $data = $validator->validated();
+
+        // Process video & videoPoster (supports file upload, base64 data URI, or URL string)
+        $videoUrl = $this->processMediaInput($request, ['video', 'videoUrl', 'video_url'], 'testimonials', 'mp4');
+        if ($videoUrl !== null) {
+            $data['video'] = $videoUrl;
+            $data['videoUrl'] = $videoUrl;
+        }
+
+        $videoPoster = $this->processMediaInput($request, ['videoPoster', 'video_poster'], 'testimonials', 'webp');
+        if ($videoPoster !== null) {
+            $data['videoPoster'] = $videoPoster;
+        }
+
+        // Process photo (supports file upload, base64 data URI, or URL string)
+        $photoUrl = $this->processMediaInput($request, ['photo', 'avatar', 'image'], 'testimonials', 'jpg');
+        if ($photoUrl !== null) {
+            $data['photo'] = $photoUrl;
+        }
 
         if (! isset($data['order']) || $data['order'] === null) {
             $maxOrder = Testimonial::max('order');
@@ -195,7 +349,7 @@ class TestimonialController extends Controller
             'success' => true,
             'message' => 'Testimonial created successfully.',
             'data' => $testimonial->toAdminPayload(),
-        ], 201);
+        ], 201);    
     }
 
     /**
@@ -223,6 +377,30 @@ class TestimonialController extends Controller
         }
 
         $data = $validator->validated();
+
+        // Process video if provided (supports file upload, base64 data URI, or URL string)
+        $hasVideoKey = $request->hasFile('video') || $request->hasFile('videoUrl') || $request->hasFile('video_url')
+            || $request->has('video') || $request->has('videoUrl') || $request->has('video_url');
+
+        if ($hasVideoKey) {
+            $videoUrl = $this->processMediaInput($request, ['video', 'videoUrl', 'video_url'], 'testimonials', 'mp4');
+            $data['video'] = $videoUrl ?? '';
+            $data['videoUrl'] = $videoUrl ?? '';
+        }
+
+        $hasPosterKey = $request->hasFile('videoPoster') || $request->hasFile('video_poster')
+            || $request->has('videoPoster') || $request->has('video_poster');
+        if ($hasPosterKey) {
+            $videoPoster = $this->processMediaInput($request, ['videoPoster', 'video_poster'], 'testimonials', 'webp');
+            $data['videoPoster'] = $videoPoster ?? '';
+        }
+
+        // Process photo if provided (supports file upload, base64 data URI, or URL string)
+        $hasPhotoKey = $request->hasFile('photo') || $request->has('photo');
+        if ($hasPhotoKey) {
+            $photoUrl = $this->processMediaInput($request, ['photo', 'avatar', 'image'], 'testimonials', 'jpg');
+            $data['photo'] = $photoUrl ?? '';
+        }
 
         if (array_key_exists('metric', $data) && is_array($data['metric'])) {
             $existing = is_array($testimonial->metric) ? $testimonial->metric : Testimonial::defaultMetric();

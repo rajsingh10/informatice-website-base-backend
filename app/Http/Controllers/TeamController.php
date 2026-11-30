@@ -36,6 +36,7 @@ class TeamController extends Controller
                 $q->where('name', 'like', $search)
                     ->orWhere('designation', 'like', $search)
                     ->orWhere('department', 'like', $search)
+                    ->orWhere('experience', 'like', $search)
                     ->orWhere('bio', 'like', $search);
             });
         }
@@ -111,6 +112,7 @@ class TeamController extends Controller
                 $q->where('name', 'like', $search)
                     ->orWhere('designation', 'like', $search)
                     ->orWhere('department', 'like', $search)
+                    ->orWhere('experience', 'like', $search)
                     ->orWhere('bio', 'like', $search);
             });
         }

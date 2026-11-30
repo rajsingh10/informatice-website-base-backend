@@ -54,6 +54,8 @@ class SiteSetting extends Model
         'accentColor',
         'textColor',
         'backgroundColor',
+        'primaryBackgroundColor',
+        'secondaryBackgroundColor',
         // Header / Logo alignment
         'logoPosition',
         'logoAlignment',
@@ -108,11 +110,13 @@ class SiteSetting extends Model
         ];
 
         $branding = [
-            'primaryColor'    => '#2563eb',
-            'secondaryColor'  => '#1e40af',
-            'accentColor'     => '#38bdf8',
-            'textColor'       => '#1e293b',
-            'backgroundColor' => '#ffffff',
+            'primaryColor'             => '#2563eb',
+            'secondaryColor'           => '#1e40af',
+            'accentColor'              => '#38bdf8',
+            'textColor'                => '#1e293b',
+            'backgroundColor'          => '#ffffff',
+            'primaryBackgroundColor'   => '#ffffff',
+            'secondaryBackgroundColor' => '#f8fafc',
         ];
 
         return [
@@ -174,11 +178,13 @@ class SiteSetting extends Model
             'customFooterCode'  => $advanced['customFooterCode'],
             'googleAnalyticsId' => $advanced['googleAnalyticsId'],
             // Branding
-            'primaryColor'    => $branding['primaryColor'],
-            'secondaryColor'  => $branding['secondaryColor'],
-            'accentColor'     => $branding['accentColor'],
-            'textColor'       => $branding['textColor'],
-            'backgroundColor' => $branding['backgroundColor'],
+            'primaryColor'             => $branding['primaryColor'],
+            'secondaryColor'           => $branding['secondaryColor'],
+            'accentColor'              => $branding['accentColor'],
+            'textColor'                => $branding['textColor'],
+            'backgroundColor'          => $branding['backgroundColor'],
+            'primaryBackgroundColor'   => $branding['primaryBackgroundColor'],
+            'secondaryBackgroundColor' => $branding['secondaryBackgroundColor'],
         ];
     }
 
@@ -192,6 +198,16 @@ class SiteSetting extends Model
                 if (! \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'maintenanceMode')) {
                     \Illuminate\Support\Facades\Schema::table('site_settings', function (\Illuminate\Database\Schema\Blueprint $table) {
                         $table->boolean('maintenanceMode')->default(false);
+                    });
+                }
+                if (! \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'primaryBackgroundColor')) {
+                    \Illuminate\Support\Facades\Schema::table('site_settings', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->string('primaryBackgroundColor', 50)->nullable()->default('#ffffff');
+                    });
+                }
+                if (! \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'secondaryBackgroundColor')) {
+                    \Illuminate\Support\Facades\Schema::table('site_settings', function (\Illuminate\Database\Schema\Blueprint $table) {
+                        $table->string('secondaryBackgroundColor', 50)->nullable()->default('#f8fafc');
                     });
                 }
             }
@@ -250,11 +266,13 @@ class SiteSetting extends Model
 
         $storedBrand = is_array($this->branding) ? $this->branding : [];
         $branding = [
-            'primaryColor'    => (string) ($this->primaryColor ?? ($storedBrand['primaryColor'] ?? $defaults['primaryColor'])),
-            'secondaryColor'  => (string) ($this->secondaryColor ?? ($storedBrand['secondaryColor'] ?? $defaults['secondaryColor'])),
-            'accentColor'     => (string) ($this->accentColor ?? ($storedBrand['accentColor'] ?? $defaults['accentColor'])),
-            'textColor'       => (string) ($this->textColor ?? ($storedBrand['textColor'] ?? $defaults['textColor'])),
-            'backgroundColor' => (string) ($this->backgroundColor ?? ($storedBrand['backgroundColor'] ?? $defaults['backgroundColor'])),
+            'primaryColor'             => (string) ($this->primaryColor ?? ($storedBrand['primaryColor'] ?? $defaults['primaryColor'])),
+            'secondaryColor'           => (string) ($this->secondaryColor ?? ($storedBrand['secondaryColor'] ?? $defaults['secondaryColor'])),
+            'accentColor'              => (string) ($this->accentColor ?? ($storedBrand['accentColor'] ?? $defaults['accentColor'])),
+            'textColor'                => (string) ($this->textColor ?? ($storedBrand['textColor'] ?? $defaults['textColor'])),
+            'backgroundColor'          => (string) ($this->backgroundColor ?? ($storedBrand['backgroundColor'] ?? $defaults['backgroundColor'])),
+            'primaryBackgroundColor'   => (string) ($this->primaryBackgroundColor ?? ($storedBrand['primaryBackgroundColor'] ?? ($this->backgroundColor ?? $defaults['primaryBackgroundColor']))),
+            'secondaryBackgroundColor' => (string) ($this->secondaryBackgroundColor ?? ($storedBrand['secondaryBackgroundColor'] ?? $defaults['secondaryBackgroundColor'])),
         ];
 
         return [
@@ -296,11 +314,13 @@ class SiteSetting extends Model
             'customHeaderCode'  => $advanced['customHeaderCode'],
             'customFooterCode'  => $advanced['customFooterCode'],
             'googleAnalyticsId' => $advanced['googleAnalyticsId'],
-            'primaryColor'    => $branding['primaryColor'],
-            'secondaryColor'  => $branding['secondaryColor'],
-            'accentColor'     => $branding['accentColor'],
-            'textColor'       => $branding['textColor'],
-            'backgroundColor' => $branding['backgroundColor'],
+            'primaryColor'             => $branding['primaryColor'],
+            'secondaryColor'           => $branding['secondaryColor'],
+            'accentColor'              => $branding['accentColor'],
+            'textColor'                => $branding['textColor'],
+            'backgroundColor'          => $branding['backgroundColor'],
+            'primaryBackgroundColor'   => $branding['primaryBackgroundColor'],
+            'secondaryBackgroundColor' => $branding['secondaryBackgroundColor'],
         ];
     }
 

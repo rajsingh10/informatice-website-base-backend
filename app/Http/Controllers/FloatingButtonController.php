@@ -63,6 +63,11 @@ class FloatingButtonController extends Controller
             ? filter_var($request->input('enabled'), FILTER_VALIDATE_BOOLEAN)
             : $button->enabled;
 
+        // Resolve chatbotEnabled boolean (supports chatbotEnabled and chatbot_enabled)
+        $chatbotEnabled = ($request->has('chatbotEnabled') || $request->has('chatbot_enabled'))
+            ? filter_var($request->input('chatbotEnabled', $request->input('chatbot_enabled')), FILTER_VALIDATE_BOOLEAN)
+            : ($button->chatbotEnabled ?? true);
+
         // Resolve button text
         $buttonText = $request->input('buttonText')
             ?? $request->input('button_text')
@@ -90,14 +95,18 @@ class FloatingButtonController extends Controller
             ?? '#ffffff';
 
         // Update model
-        $button->update([
+        $updateData = [
             'enabled'     => $enabled,
             'buttonText'  => trim((string) $buttonText),
             'buttonLink'  => trim((string) $buttonLink),
             'buttonColor' => trim((string) $buttonColor),
             'textColor'   => trim((string) $textColor),
             'position'    => $normalizedPosition,
-        ]);
+        ];
+        if (FloatingButton::hasChatbotEnabledColumn()) {
+            $updateData['chatbotEnabled'] = $chatbotEnabled;
+        }
+        $button->update($updateData);
 
         return response()->json([
             'success' => true,
@@ -114,14 +123,18 @@ class FloatingButtonController extends Controller
     {
         $button = FloatingButton::getSingleton();
 
-        $button->update([
+        $resetData = [
             'enabled'     => true,
             'buttonText'  => 'Contact us',
             'buttonLink'  => '/contact',
             'buttonColor' => '#2563eb',
             'textColor'   => '#ffffff',
             'position'    => 'bottom-right',
-        ]);
+        ];
+        if (FloatingButton::hasChatbotEnabledColumn()) {
+            $resetData['chatbotEnabled'] = true;
+        }
+        $button->update($resetData);
 
         return response()->json([
             'success' => true,

@@ -14,6 +14,7 @@ class TeamMember extends Model
         'name',
         'designation',
         'department',
+        'experience',
         'photo',
         'imageAlt',
         'bio',
@@ -33,6 +34,9 @@ class TeamMember extends Model
         try {
             if (! Schema::hasColumn($this->getTable(), 'imageAlt')) {
                 $fillable = array_values(array_diff($fillable, ['imageAlt']));
+            }
+            if (! Schema::hasColumn($this->getTable(), 'experience')) {
+                $fillable = array_values(array_diff($fillable, ['experience']));
             }
         } catch (\Throwable $e) {
             // fallback
@@ -83,6 +87,7 @@ class TeamMember extends Model
             'name' => "{$prefix}required|string|max:255",
             'designation' => "{$prefix}required|string|max:255",
             'department' => 'nullable|string|max:100',
+            'experience' => 'nullable|string|max:255',
             'photo' => 'nullable|string|max:1000',
             'imageAlt' => 'nullable|string|max:500',
             'bio' => 'nullable|string',
@@ -152,6 +157,7 @@ class TeamMember extends Model
             'name' => (string) $this->name,
             'designation' => (string) $this->designation,
             'department' => (string) ($this->department ?? ''),
+            'experience' => (string) ($this->experience ?? ''),
             'photo' => (string) ($this->photo ?? ''),
             'imageAlt' => (string) ($this->imageAlt ?? ''),
             'bio' => (string) ($this->bio ?? ''),

@@ -28,6 +28,8 @@ class Inquiry extends Model
         'email',
         'phone',
         'serviceInterested',
+        'consultationMode',
+        'preferredTimeSlot',
         'message',
         'status',
         'adminNotes',
@@ -66,6 +68,8 @@ class Inquiry extends Model
               ->orWhere('email', 'like', $term)
               ->orWhere('phone', 'like', $term)
               ->orWhere('serviceInterested', 'like', $term)
+              ->orWhere('consultationMode', 'like', $term)
+              ->orWhere('preferredTimeSlot', 'like', $term)
               ->orWhere('message', 'like', $term);
         });
     }
@@ -79,17 +83,39 @@ class Inquiry extends Model
     }
 
     /**
-     * Return formatted array payload.
+     * Return public-safe array payload (excludes admin notes and IP/user-agent).
+     */
+    public function toPublicPayload(): array
+    {
+        return [
+            'id'                => $this->id,
+            'name'              => (string) $this->name,
+            'email'             => $this->email ? (string) $this->email : null,
+            'phone'             => $this->phone ? (string) $this->phone : null,
+            'serviceInterested' => $this->serviceInterested ? (string) $this->serviceInterested : null,
+            'consultationMode'  => $this->consultationMode ? (string) $this->consultationMode : null,
+            'preferredTimeSlot' => $this->preferredTimeSlot ? (string) $this->preferredTimeSlot : null,
+            'message'           => $this->message ? (string) $this->message : null,
+            'status'            => (string) ($this->status ?? self::STATUS_NEW),
+            'createdAt'         => $this->created_at?->toISOString(),
+            'updatedAt'         => $this->updated_at?->toISOString(),
+        ];
+    }
+
+    /**
+     * Return formatted admin array payload.
      */
     public function toPayload(): array
     {
         return [
             'id'                => $this->id,
             'name'              => (string) $this->name,
-            'email'             => (string) $this->email,
+            'email'             => $this->email ? (string) $this->email : null,
             'phone'             => $this->phone ? (string) $this->phone : null,
             'serviceInterested' => $this->serviceInterested ? (string) $this->serviceInterested : null,
-            'message'           => (string) $this->message,
+            'consultationMode'  => $this->consultationMode ? (string) $this->consultationMode : null,
+            'preferredTimeSlot' => $this->preferredTimeSlot ? (string) $this->preferredTimeSlot : null,
+            'message'           => $this->message ? (string) $this->message : null,
             'status'            => (string) ($this->status ?? self::STATUS_NEW),
             'adminNotes'        => $this->adminNotes ? (string) $this->adminNotes : null,
             'ipAddress'         => $this->ipAddress ? (string) $this->ipAddress : null,

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        
         if (! Schema::hasTable('trust_sections')) {
             Schema::create('trust_sections', function (Blueprint $table) {
                 $table->id();

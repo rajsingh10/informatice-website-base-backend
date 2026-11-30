@@ -109,8 +109,19 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        'address' => env('MAIL_FROM_ADDRESS', 'info@draeshafertility.com'),
+        'name' => env('MAIL_FROM_NAME', 'Draesha'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Owner / Admin Notification Email
+    |--------------------------------------------------------------------------
+    |
+    | Recipient email address for contact inquiry notifications.
+    |
+    */
+
+    'owner_email' => env('MAIL_OWNER_EMAIL', 'harsing.fablead@gmail.com'),
 
 ];
