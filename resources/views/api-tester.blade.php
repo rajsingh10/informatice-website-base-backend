@@ -65,7 +65,7 @@
                     </button>
                 </div>
                 <div id="tokenBadge" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
-                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="tokenBadgeDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span id="tokenBadgeText">No Token</span>
                 </div>
                 <button onclick="clearStoredToken()" title="Clear Token" class="text-slate-400 hover:text-red-600 px-2 py-1 text-sm">
@@ -5673,6 +5673,7 @@ Holistic & Clinical Excellence</textarea>
 
         function updateTokenDisplay() {
             const badge = document.getElementById('tokenBadge');
+            const badgeDot = document.getElementById('tokenBadgeDot');
             const badgeText = document.getElementById('tokenBadgeText');
             const display = document.getElementById('tokenDisplay');
 
@@ -5680,10 +5681,12 @@ Holistic & Clinical Excellence</textarea>
 
             if (currentToken) {
                 badge.className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium';
-                badgeText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1"></span> Logged In';
+                badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                badgeText.textContent = 'Logged In';
             } else {
                 badge.className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium';
-                badgeText.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1"></span> No Token';
+                badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                badgeText.textContent = 'No Token';
             }
         }
 
@@ -7010,6 +7013,22 @@ Holistic & Clinical Excellence</textarea>
         // Gallery Module JS
         async function testPublicGallery() {
             const cat = document.getElementById('gallery-pub-cat').value;
+            const limit = document.getElementById('gallery-pub-limit').value || 20;
+            let path = `/api/public/gallery?limit=${limit}`;
+            if (cat) path += `&category=${encodeURIComponent(cat)}`;
+            await sendApi('GET', path);
+        }
+        async function testAdminGallery() {
+            await sendApi('GET', '/api/admin/gallery', null, true);
+        }
+        async function testAdminGallerySingle() {
+            const id = document.getElementById('gallery-admin-fetch-id').value;
+            if (!id) return alert('Enter album ID.');
+            await sendApi('GET', `/api/admin/gallery/${id}`, null, true);
+        }
+        async function testCreateGallery() {
+            let images = [];
+            try {
                 images = JSON.parse(document.getElementById('gallery-create-images').value);
             } catch (e) {
                 return alert('Invalid images JSON format.');
