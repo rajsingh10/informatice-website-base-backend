@@ -11,7 +11,7 @@ class MediaUploadController extends Controller
 {
     /**
      * POST /admin/uploads — Auth Required
-     * Upload one image (multipart/form-data, field: file).
+     * Upload one image or video (multipart/form-data, field: file).
      */
     public function store(Request $request): JsonResponse
     {
@@ -19,20 +19,22 @@ class MediaUploadController extends Controller
             'file' => [
                 'required',
                 'file',
-                'max:5120', // 5 MB max
-                'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml,image/gif',
+                'max:51200', // 50 MB max
+                'mimetypes:image/jpeg,image/png,image/webp,image/svg+xml,image/gif,video/mp4,video/webm,video/ogg,application/ogg,video/quicktime,video/x-m4v,video/m4v,video/x-msvideo,video/x-matroska',
             ],
         ], [
             'file.required'  => 'Please upload a file.',
-            'file.max'       => 'File size cannot exceed 5 MB.',
-            'file.mimetypes' => 'File must be an image of type: JPEG, PNG, WebP, SVG, or GIF.',
+            'file.max'       => 'File size cannot exceed 50 MB.',
+            'file.mimetypes' => 'File must be an image (JPEG, PNG, WebP, SVG, GIF) or video (MP4, WebM, OGG, MOV, M4V).',
         ]);
 
         $file = $request->file('file');
+        $mimeType = $file->getMimeType() ?: $file->getClientMimeType() ?: 'application/octet-stream';
+        $isVideo = str_starts_with($mimeType, 'video/') || $mimeType === 'application/ogg';
 
         // Generate clean server-side ID & filename
         $id = MediaUpload::generateId(); // e.g. "f_91ab"
-        $extension = $file->guessExtension() ?: $file->getClientOriginalExtension() ?: 'webp';
+        $extension = $file->guessExtension() ?: $file->getClientOriginalExtension() ?: ($isVideo ? 'mp4' : 'webp');
         $filename = "{$id}.{$extension}";
 
         // Subfolder path by year/month directly inside public folder (no storage link needed)
@@ -42,7 +44,6 @@ class MediaUploadController extends Controller
             mkdir($destDir, 0755, true);
         }
 
-        $mimeType = $file->getMimeType() ?: $file->getClientMimeType() ?: 'application/octet-stream';
         $size = $file->getSize() ?: 0;
 
         $fullFilePath = $destDir . '/' . $filename;
@@ -53,7 +54,7 @@ class MediaUploadController extends Controller
         // Detect dimensions for raster images
         $width = null;
         $height = null;
-        if (file_exists($fullFilePath)) {
+        if (! $isVideo && file_exists($fullFilePath)) {
             $imageInfo = @getimagesize($fullFilePath);
             if ($imageInfo && isset($imageInfo[0], $imageInfo[1])) {
                 $width = (int) $imageInfo[0];

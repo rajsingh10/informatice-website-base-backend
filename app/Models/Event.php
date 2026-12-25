@@ -196,6 +196,31 @@ class Event extends Model
         ];
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(EventReview::class, 'event_id');
+    }
+
+    public function publishedReviewsPayload(): array
+    {
+        try {
+            if (! EventReview::ensureTable()) {
+                return [];
+            }
+
+            return $this->reviews()
+                ->published()
+                ->orderBy('created_at', 'desc')
+                ->orderBy('id', 'desc')
+                ->get()
+                ->map(fn (EventReview $review) => $review->toPayload())
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     /**
      * Full payload for public single event detail:
      * Adds longDescription, totalSeats, availableSeats, agenda, onlineUrl, status, seo
@@ -226,6 +251,7 @@ class Event extends Model
             'isFeatured' => (bool) $this->isFeatured,
             'is_upcoming' => (bool) ($this->is_upcoming ?? false),
             'status' => (string) ($this->status ?? 'published'),
+            'reviews' => $this->publishedReviewsPayload(),
             'seo' => $this->resolveSeo(),
         ];
     }

@@ -118,6 +118,7 @@ class AdminModuleController extends Controller
                 'totalCount' => count($sections),
                 'items' => $home->getDetailedList(),
                 'sections' => $sections,
+                'sectionContent' => $home->getSectionContent(),
             ],
         ], 200);
     }

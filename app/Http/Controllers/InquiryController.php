@@ -178,6 +178,14 @@ class InquiryController extends Controller
                 ?? $request->input('timeSlot')
                 ?? $request->input('time_slot');
         }
+        if (empty($input['inquiryType'])) {
+            $input['inquiryType'] = $request->input('inquiry_type');
+        }
+        if (empty($input['eventName'])) {
+            $input['eventName'] = $request->input('event_name');
+        }
+
+        $allowedTypesStr = implode(',', Inquiry::$allowedTypes);
 
         // 2. Validate input fields
         $validator = validator($input, [
@@ -188,11 +196,14 @@ class InquiryController extends Controller
             'serviceInterested' => ['nullable', 'string', 'max:255'],
             'consultationMode'  => ['nullable', 'string', 'max:150'],
             'preferredTimeSlot' => ['nullable', 'string', 'max:150'],
+            'inquiryType'       => ['nullable', 'string', "in:{$allowedTypesStr}"],
+            'eventName'         => ['nullable', 'string', 'max:255'],
             'website'           => ['nullable', 'string'],
         ], [
             'name.required'           => 'The name field is required.',
             'phone.required_without'  => 'The contact number field is required.',
             'email.email'             => 'The email must be a valid email address.',
+            'inquiryType.in'          => "The inquiryType must be one of: {$allowedTypesStr}.",
             'message.max'             => 'The message may not be greater than 2000 characters.',
         ]);
 
@@ -207,6 +218,7 @@ class InquiryController extends Controller
         $validated = $validator->validated();
 
         // 3. Save to database first
+        Inquiry::ensureInquiryTypeColumns();
         $inquiry = Inquiry::create([
             'name'              => trim($validated['name']),
             'email'             => ! empty($validated['email']) ? strtolower(trim($validated['email'])) : null,
@@ -214,6 +226,8 @@ class InquiryController extends Controller
             'serviceInterested' => ! empty($validated['serviceInterested']) ? trim($validated['serviceInterested']) : null,
             'consultationMode'  => ! empty($validated['consultationMode']) ? trim($validated['consultationMode']) : null,
             'preferredTimeSlot' => ! empty($validated['preferredTimeSlot']) ? trim($validated['preferredTimeSlot']) : null,
+            'inquiryType'       => ! empty($validated['inquiryType']) ? trim($validated['inquiryType']) : Inquiry::TYPE_CONTACT_INQUIRY,
+            'eventName'         => ! empty($validated['eventName']) ? trim($validated['eventName']) : null,
             'message'           => ! empty($validated['message']) ? trim($validated['message']) : null,
             'status'            => Inquiry::STATUS_NEW,
             'ipAddress'         => $request->ip(),

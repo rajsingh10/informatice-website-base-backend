@@ -25,10 +25,11 @@ class HomeSectionController extends Controller
             'items'       => $home->getDetailedList(),
             'sections'    => $map,
             'data'        => array_merge($map, [
-                'sections'    => $map,
-                'items'       => $home->getDetailedList(),
-                'activeCount' => $activeCount,
-                'totalCount'  => count($map),
+                'sections'       => $map,
+                'sectionContent' => $home->getSectionContent(),
+                'items'          => $home->getDetailedList(),
+                'activeCount'    => $activeCount,
+                'totalCount'     => count($map),
             ]),
         ], 200);
     }
@@ -50,26 +51,109 @@ class HomeSectionController extends Controller
             ?: $request->input('section');
 
         // 2. If a specific section is identified
-        if ($secKey && HomeSection::isValidSection($secKey)) {
-            if ($request->has('enabled')) {
-                $enabled = (bool) $request->input('enabled');
-            } elseif ($request->has('visible')) {
-                $enabled = (bool) $request->input('visible');
-            } elseif ($request->has('status')) {
-                $status = $request->input('status');
-                $enabled = is_bool($status) ? $status : in_array($status, ['visible', 'on', 'true', '1', 1], true);
-            } else {
-                // Toggle current state
+        if ($secKey && HomeSection::isValidContentSection($secKey)) {
+            $hasVisibilityInput = $request->has('enabled') || $request->has('visible') || $request->has('status');
+            $serviceSettingKeys = ['displayMode', 'carouselPerView', 'autoScroll', 'autoScrollSeconds'];
+            $hasContentInput = $request->has('content') || $request->hasAny($serviceSettingKeys);
+
+            $isVisibilitySection = HomeSection::isValidSection($secKey);
+            $enabled = $isVisibilitySection ? (bool) ($map[$secKey] ?? true) : true;
+
+            if ($hasVisibilityInput) {
+                if ($request->has('enabled')) {
+                    $enabled = filter_var($request->input('enabled'), FILTER_VALIDATE_BOOLEAN);
+                } elseif ($request->has('visible')) {
+                    $enabled = filter_var($request->input('visible'), FILTER_VALIDATE_BOOLEAN);
+                } else {
+                    $status = $request->input('status');
+                    $enabled = is_bool($status) ? $status : in_array($status, ['visible', 'on', 'true', '1', 1], true);
+                }
+            } elseif (! $hasContentInput && $isVisibilitySection) {
+                // Toggle current state when neither visibility nor content is sent
                 $enabled = ! ($map[$secKey] ?? true);
             }
 
-            $map[$secKey] = $enabled;
-            $home->update(['sections' => $map]);
+            $updatePayload = [];
+            if ($isVisibilitySection && ($hasVisibilityInput || ! $hasContentInput)) {
+                $map[$secKey] = $enabled;
+                $updatePayload['sections'] = $map;
+            }
+
+            if ($hasContentInput) {
+                $incomingContent = $request->has('content')
+                    ? $request->input('content')
+                    : $request->only($serviceSettingKeys);
+
+                if (is_string($incomingContent)) {
+                    $decoded = json_decode($incomingContent, true);
+                    $incomingContent = json_last_error() === JSON_ERROR_NONE ? $decoded : null;
+                }
+
+                if (! is_array($incomingContent)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'The content field must be a JSON object.',
+                        'errors'  => [
+                            'content' => ['The content field must be an object/associative array.'],
+                        ],
+                    ], 422);
+                }
+
+                // Merge any top-level display/carousel keys if also passed alongside content
+                if ($request->has('content')) {
+                    foreach ($serviceSettingKeys as $sKey) {
+                        if ($request->has($sKey) && ! array_key_exists($sKey, $incomingContent)) {
+                            $incomingContent[$sKey] = $request->input($sKey);
+                        }
+                    }
+                }
+
+                // Validate & normalize optional services / servicesPage display & carousel settings
+                $contentValidator = validator($incomingContent, [
+                    'displayMode'       => 'sometimes|string|in:carousel,grid,list',
+                    'carouselPerView'   => 'sometimes|integer|in:1,2,3',
+                    'autoScroll'        => 'sometimes|boolean',
+                    'autoScrollSeconds' => 'sometimes|numeric|min:0.5|max:60',
+                ]);
+
+                if ($contentValidator->fails()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Validation error in section content.',
+                        'errors'  => $contentValidator->errors(),
+                    ], 422);
+                }
+
+                if (array_key_exists('carouselPerView', $incomingContent)) {
+                    $incomingContent['carouselPerView'] = (int) $incomingContent['carouselPerView'];
+                }
+                if (array_key_exists('autoScroll', $incomingContent)) {
+                    $incomingContent['autoScroll'] = filter_var($incomingContent['autoScroll'], FILTER_VALIDATE_BOOLEAN);
+                }
+                if (array_key_exists('autoScrollSeconds', $incomingContent)) {
+                    $incomingContent['autoScrollSeconds'] = (float) $incomingContent['autoScrollSeconds'];
+                }
+
+                HomeSection::ensureSectionContentColumn();
+                $allContent = is_array($home->sectionContent) ? $home->sectionContent : [];
+                $existingSection = isset($allContent[$secKey]) && is_array($allContent[$secKey]) ? $allContent[$secKey] : [];
+                $allContent[$secKey] = array_merge($existingSection, $incomingContent);
+                $updatePayload['sectionContent'] = $allContent;
+            }
+
+            if (! empty($updatePayload)) {
+                $home->update($updatePayload);
+                $home->refresh();
+            }
+
             $activeCount = count(array_filter($map));
+            $sectionContent = $home->getSectionContent();
 
             return response()->json([
                 'success'     => true,
-                'message'     => "Section '{$secKey}' " . ($enabled ? 'enabled (visible)' : 'disabled (hidden)') . '.',
+                'message'     => $hasContentInput && ! $hasVisibilityInput
+                    ? "Section '{$secKey}' content updated successfully."
+                    : "Section '{$secKey}' " . ($enabled ? 'enabled (visible)' : 'disabled (hidden)') . '.',
                 'section'     => $secKey,
                 'sectionId'   => $secKey,
                 'enabled'     => $enabled,
@@ -78,13 +162,14 @@ class HomeSectionController extends Controller
                 'totalCount'  => count($map),
                 'sections'    => $map,
                 'data'        => array_merge($map, [
-                    'section'     => $secKey,
-                    'sectionId'   => $secKey,
-                    'enabled'     => $enabled,
-                    'sections'    => $map,
-                    'items'       => $home->getDetailedList(),
-                    'activeCount' => $activeCount,
-                    'totalCount'  => count($map),
+                    'section'        => $secKey,
+                    'sectionId'      => $secKey,
+                    'enabled'        => $enabled,
+                    'sections'       => $map,
+                    'sectionContent' => $sectionContent,
+                    'items'          => $home->getDetailedList(),
+                    'activeCount'    => $activeCount,
+                    'totalCount'     => count($map),
                 ]),
             ], 200);
         }
@@ -155,10 +240,11 @@ class HomeSectionController extends Controller
             'totalCount'  => 10,
             'sections'    => $defaults,
             'data'        => array_merge($defaults, [
-                'sections'    => $defaults,
-                'items'       => $home->getDetailedList(),
-                'activeCount' => 10,
-                'totalCount'  => 10,
+                'sections'       => $defaults,
+                'sectionContent' => $home->getSectionContent(),
+                'items'          => $home->getDetailedList(),
+                'activeCount'    => 10,
+                'totalCount'     => 10,
             ]),
         ], 200);
     }
