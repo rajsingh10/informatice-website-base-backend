@@ -65,7 +65,6 @@
                     </button>
                 </div>
                 <div id="tokenBadge" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium">
-                    <span id="tokenBadgeDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
                     <span id="tokenBadgeText">No Token</span>
                 </div>
                 <button onclick="clearStoredToken()" title="Clear Token" class="text-slate-400 hover:text-red-600 px-2 py-1 text-sm">
@@ -5673,7 +5672,6 @@ Holistic & Clinical Excellence</textarea>
 
         function updateTokenDisplay() {
             const badge = document.getElementById('tokenBadge');
-            const badgeDot = document.getElementById('tokenBadgeDot');
             const badgeText = document.getElementById('tokenBadgeText');
             const display = document.getElementById('tokenDisplay');
 
@@ -5681,12 +5679,10 @@ Holistic & Clinical Excellence</textarea>
 
             if (currentToken) {
                 badge.className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium';
-                badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                badgeText.textContent = 'Logged In';
+                badgeText.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1"></span> Logged In';
             } else {
                 badge.className = 'flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-medium';
-                badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                badgeText.textContent = 'No Token';
+                badgeText.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1"></span> No Token';
             }
         }
 

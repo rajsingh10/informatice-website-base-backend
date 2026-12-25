@@ -7,6 +7,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CareerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventReviewController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\FeaturedController;
 use App\Http\Controllers\FloatingButtonController;
@@ -164,7 +165,10 @@ Route::prefix('public')->group(function () {
 
     // Module 7: Events
     Route::get('events', [EventController::class, 'indexPublic']);
+    Route::get('events/{eventIdOrSlug}/reviews', [EventReviewController::class, 'byEventPublic']);
     Route::get('events/{slug}', [EventController::class, 'showPublic']);
+    Route::get('event-reviews/settings', [EventReviewController::class, 'getSettings']);
+    Route::get('event-reviews', [EventReviewController::class, 'indexPublic']);
 
     // Module 8: Team
     Route::get('team', [TeamController::class, 'indexPublic']);
@@ -477,6 +481,15 @@ Route::prefix('admin')->group(function () {
         Route::post('events', [EventController::class, 'store']);
         Route::put('events/{id}', [EventController::class, 'update']);
         Route::delete('events/{id}', [EventController::class, 'destroy']);
+
+        // Module 7.1: Event Reviews CRUD & Settings
+        Route::get('event-reviews/settings', [EventReviewController::class, 'getSettings']);
+        Route::match(['put', 'post'], 'event-reviews/settings', [EventReviewController::class, 'updateSettings']);
+        Route::get('event-reviews', [EventReviewController::class, 'indexAdmin']);
+        Route::post('event-reviews', [EventReviewController::class, 'store']);
+        Route::get('event-reviews/{id}', [EventReviewController::class, 'showAdmin']);
+        Route::match(['put', 'patch'], 'event-reviews/{id}', [EventReviewController::class, 'update']);
+        Route::delete('event-reviews/{id}', [EventReviewController::class, 'destroy']);
 
         // Module 8: Team CRUD
         Route::get('team', [TeamController::class, 'indexAdmin']);

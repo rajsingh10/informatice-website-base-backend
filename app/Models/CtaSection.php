@@ -48,8 +48,8 @@ class CtaSection extends Model
             'is_active'     => true,
             'badge_text'    => 'Priority Care • 100% Confidential Consultations',
             'badge_visible' => true,
-            'title'         => 'Ready to Begin Your Wellness & Fertility Journey?',
-            'description'   => 'Get compassionate medical expertise, personalized fertility counseling, and holistic therapies tailored to your needs. Schedule your confidential consultation today.',
+            'title'         => 'Ready to Begin Your Journey?',
+            'description'   => 'Get expert guidance, personalized support, and tailored solutions for your needs. Schedule your confidential consultation today.',
             'highlights'    => [
                 '100% Confidential',
                 'Experienced Specialists',

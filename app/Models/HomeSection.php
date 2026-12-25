@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class HomeSection extends Model
 {
@@ -10,11 +11,48 @@ class HomeSection extends Model
 
     protected $fillable = [
         'sections',
+        'sectionContent',
     ];
 
     protected $casts = [
-        'sections' => 'array',
+        'sections'       => 'array',
+        'sectionContent' => 'array',
     ];
+
+    protected static ?bool $hasSectionContentCol = null;
+
+    /**
+     * Ensure 'sectionContent' column exists, attempting to add it automatically if missing.
+     */
+    public static function ensureSectionContentColumn(): bool
+    {
+        if (static::$hasSectionContentCol !== null) {
+            return static::$hasSectionContentCol;
+        }
+
+        try {
+            if (Schema::hasColumn('home_sections', 'sectionContent')) {
+                return static::$hasSectionContentCol = true;
+            }
+
+            Schema::table('home_sections', function ($table) {
+                $table->json('sectionContent')->nullable()->after('sections');
+            });
+
+            return static::$hasSectionContentCol = Schema::hasColumn('home_sections', 'sectionContent');
+        } catch (\Throwable $e) {
+            return static::$hasSectionContentCol = false;
+        }
+    }
+
+    public function getFillable(): array
+    {
+        $fillable = $this->fillable;
+        if (! static::ensureSectionContentColumn()) {
+            $fillable = array_values(array_diff($fillable, ['sectionContent']));
+        }
+        return $fillable;
+    }
 
     /**
      * The 10 recognized home section IDs.
@@ -123,6 +161,132 @@ class HomeSection extends Model
     public static function isValidSection(string $sectionId): bool
     {
         return in_array($sectionId, static::$validSections, true);
+    }
+
+    /**
+     * Default editable copy/labels for each homepage section.
+     */
+    public static function defaultSectionContent(): array
+    {
+        return [
+            'about' => [
+                'badge'                 => 'About Us',
+                'verifiedBadgeTitle'    => '100% Verified Care',
+                'verifiedBadgeSubtitle' => 'Verified Quality & Care Standard',
+                'visitorBadgeTitle'     => 'Website Visitors',
+                'visitorBadgeSubtitle'  => 'Total visitors since launch',
+                'primaryButtonText'     => 'Learn More',
+                'secondaryButtonText'   => 'Book a Consultation',
+            ],
+            'services' => [
+                'badge'             => 'Services',
+                'title'             => 'The Best Quality Wellness Services You Can Get',
+                'subtitle'          => 'Comprehensive medical treatments and personalized clinical specialties tailored to your needs.',
+                'ctaButtonText'     => 'Explore All Services',
+                'displayMode'       => 'carousel',
+                'carouselPerView'   => 3,
+                'autoScroll'        => true,
+                'autoScrollSeconds' => 3.5,
+            ],
+            'servicesPage' => [
+                'displayMode'       => 'grid',
+                'carouselPerView'   => 3,
+                'autoScroll'        => true,
+                'autoScrollSeconds' => 3.5,
+            ],
+            'stats' => [
+                'badge'    => 'Why Choose Us',
+                'title'    => 'Trusted Outcomes & Results',
+                'subtitle' => 'Proven clinical care, compassionate guidance, and measurable patient success.',
+            ],
+            'events' => [
+                'badge'         => 'Upcoming Workshops & Sessions',
+                'title'         => 'Events & Community Seminars',
+                'subtitle'      => 'Join our interactive workshops, webinars, and expert sessions.',
+                'ctaButtonText' => 'View All Events',
+            ],
+            'gallery' => [
+                'badge'         => 'Gallery',
+                'title'         => 'Inside Our Centre',
+                'subtitle'      => 'Explore our welcoming clinical spaces, consultation rooms, and patient care environment.',
+                'ctaButtonText' => 'View Full Gallery',
+            ],
+            'testimonials' => [
+                'badge'    => 'Patient Stories',
+                'title'    => 'What Our Patients Say',
+                'subtitle' => 'Real experiences and heartfelt journeys shared by families we have supported.',
+            ],
+            'blog' => [
+                'badge'         => 'Latest Insights',
+                'title'         => 'Latest Articles & Insights',
+                'subtitle'      => 'Evidence-based guidance, wellness tips, and expert perspectives from our care team.',
+                'ctaButtonText' => 'Read All Articles',
+            ],
+            'faq' => [
+                'badge'    => 'FAQs',
+                'title'    => 'Frequently Asked Questions',
+                'subtitle' => 'Clear answers to common questions about consultations, treatments, and visits.',
+            ],
+            'contact' => [
+                'badge'               => 'Get In Touch',
+                'title'               => 'Schedule Your Consultation',
+                'subtitle'            => 'Reach out to our care team for appointments, guidance, or any questions.',
+                'phoneCardLabel'      => 'Phone Helpline',
+                'phoneCardNote'       => 'Mon - Sat: 9:30 AM - 1:30 PM, 4:00 PM - 8:00 PM',
+                'addressCardLabel'    => 'Clinic Address',
+                'addressCardNote'     => 'Main Office • Reserved Visitor Parking',
+                'emailCardLabel'      => 'Write Us',
+                'emailCardNote'       => 'Response within 24 business hours',
+                'hoursCardLabel'      => 'Consultation Hours',
+                'hoursTrustBadges'    => ['100% Confidential', 'Certified Specialists'],
+                'formTitle'           => 'Request Consultation / Send Inquiry',
+                'formSubtitle'        => 'Fill out this quick form and our clinical coordinator will be in touch with you promptly.',
+                'fullNameLabel'       => 'FULL NAME *',
+                'fullNamePlaceholder' => 'e.g., Priya Sharma',
+                'phoneLabel'          => 'CONTACT NUMBER *',
+                'phonePlaceholder'    => 'e.g., +91 98765 43210',
+                'emailLabel'          => 'EMAIL ADDRESS',
+                'emailPlaceholder'    => 'e.g., name@example.com',
+                'serviceLabel'        => 'SERVICE OF INTEREST',
+                'modeLabel'           => 'CONSULTATION MODE',
+                'timeSlotLabel'       => 'PREFERRED TIME SLOT',
+                'messageLabel'        => 'YOUR MESSAGE / QUESTIONS (OPTIONAL)',
+                'messagePlaceholder'  => 'Please share any specific medical questions, past records, or preferred dates...',
+                'submitButtonText'    => 'Send Consultation Request',
+                'formTrustBadges'     => ['100% Confidential', '24h Response'],
+                'consultationModes'   => ['In-Person Visit', 'Online Video Consultation'],
+                'timeSlots'           => ['Morning (9:30 AM - 1:30 PM)', 'Evening (4:00 PM - 8:00 PM)', 'Sunday (11:00 AM - 1:00 PM)'],
+            ],
+        ];
+    }
+
+    public static function isValidContentSection(string $sectionId): bool
+    {
+        return static::isValidSection($sectionId)
+            || array_key_exists($sectionId, static::defaultSectionContent());
+    }
+
+    /**
+     * Return merged sectionContent map (saved values overlaid on defaults).
+     */
+    public function getSectionContent(): array
+    {
+        $defaults = static::defaultSectionContent();
+        $saved = is_array($this->sectionContent) ? $this->sectionContent : [];
+
+        $merged = [];
+        foreach ($defaults as $key => $defaultValues) {
+            $sectionSaved = isset($saved[$key]) && is_array($saved[$key]) ? $saved[$key] : [];
+            $merged[$key] = array_merge($defaultValues, $sectionSaved);
+        }
+
+        foreach ($saved as $key => $sectionSaved) {
+            if (! array_key_exists($key, $merged) && is_array($sectionSaved)) {
+                $merged[$key] = $sectionSaved;
+            }
+        }
+
+        return $merged;
     }
 
     /**

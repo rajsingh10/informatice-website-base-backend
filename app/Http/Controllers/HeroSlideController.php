@@ -118,6 +118,9 @@ class HeroSlideController extends Controller
             'secondaryButtonUrl'  => 'nullable|string|max:255',
             'image'               => 'nullable|string',
             'imageAlt'            => 'nullable|string|max:255',
+            'ratingText'          => 'nullable|string|max:255',
+            'rating_text'         => 'nullable|string|max:255',
+            'content'             => 'nullable',
             'order'               => 'nullable|integer',
             'isPublished'         => 'nullable|boolean',
         ]);
@@ -128,6 +131,11 @@ class HeroSlideController extends Controller
                 'message' => 'Validation error',
                 'errors'  => $validator->errors(),
             ], 422);
+        }
+
+        $resolved = $this->resolveRatingAndContent($request);
+        if (isset($resolved['error'])) {
+            return $resolved['error'];
         }
 
         $data = $request->only([
@@ -142,6 +150,11 @@ class HeroSlideController extends Controller
 
         $data['subtitle'] = $request->input('subtitle', $request->input('description', ''));
         $data['description'] = $request->input('description', $request->input('subtitle', ''));
+
+        if (HeroSlide::ensureRatingAndContentColumns()) {
+            $data['ratingText'] = $resolved['ratingText'];
+            $data['content'] = $resolved['content'];
+        }
 
         // Handle isFeatured / featured
         if ($request->has('isFeatured')) {
@@ -198,6 +211,9 @@ class HeroSlideController extends Controller
             'secondaryButtonUrl'  => 'nullable|string|max:255',
             'image'               => 'nullable|string',
             'imageAlt'            => 'nullable|string|max:255',
+            'ratingText'          => 'nullable|string|max:255',
+            'rating_text'         => 'nullable|string|max:255',
+            'content'             => 'nullable',
             'order'               => 'nullable|integer',
             'isPublished'         => 'nullable|boolean',
         ]);
@@ -210,7 +226,10 @@ class HeroSlideController extends Controller
             ], 422);
         }
 
-        $payload = $request->all();
+        $resolved = $this->resolveRatingAndContent($request, $slide);
+        if (isset($resolved['error'])) {
+            return $resolved['error'];
+        }
 
         if ($request->has('title')) {
             $slide->title = (string) $request->input('title');
@@ -245,6 +264,13 @@ class HeroSlideController extends Controller
         }
         if ($request->has('imageAlt')) {
             $slide->imageAlt = $request->input('imageAlt');
+        }
+        if (
+            ($request->has('content') || $request->has('ratingText') || $request->has('rating_text'))
+            && HeroSlide::ensureRatingAndContentColumns()
+        ) {
+            $slide->ratingText = $resolved['ratingText'];
+            $slide->content = $resolved['content'];
         }
         if ($request->has('order')) {
             $slide->order = (int) $request->input('order');
@@ -283,6 +309,93 @@ class HeroSlideController extends Controller
             'success' => true,
             'message' => "Hero slide #{$id} deleted successfully",
         ], 200);
+    }
+
+    /**
+     * Extract, validate, and synchronize ratingText and content JSON from request.
+     */
+    private function resolveRatingAndContent(Request $request, ?HeroSlide $existingSlide = null): array
+    {
+        $baseContent = ($existingSlide && is_array($existingSlide->content)) ? $existingSlide->content : [];
+        $incomingContent = [];
+
+        if ($request->has('content')) {
+            $rawContent = $request->input('content');
+
+            if (is_string($rawContent)) {
+                if (trim($rawContent) === '') {
+                    $incomingContent = [];
+                } else {
+                    $decoded = json_decode($rawContent, true);
+                    if (json_last_error() !== JSON_ERROR_NONE || ! is_array($decoded)) {
+                        return [
+                            'error' => response()->json([
+                                'success' => false,
+                                'message' => 'Validation error',
+                                'errors'  => [
+                                    'content' => ['The content field must be a valid JSON object.'],
+                                ],
+                            ], 422),
+                        ];
+                    }
+                    $incomingContent = $decoded;
+                }
+            } elseif (is_array($rawContent)) {
+                $incomingContent = $rawContent;
+            } elseif ($rawContent !== null) {
+                return [
+                    'error' => response()->json([
+                        'success' => false,
+                        'message' => 'Validation error',
+                        'errors'  => [
+                            'content' => ['The content field must be an object/associative array.'],
+                        ],
+                    ], 422),
+                ];
+            }
+
+            $contentValidator = Validator::make($incomingContent, [
+                'ratingText'  => 'nullable|string|max:255',
+                'rating_text' => 'nullable|string|max:255',
+            ]);
+
+            if ($contentValidator->fails()) {
+                return [
+                    'error' => response()->json([
+                        'success' => false,
+                        'message' => 'Validation error',
+                        'errors'  => $contentValidator->errors(),
+                    ], 422),
+                ];
+            }
+        }
+
+        $mergedContent = $request->has('content')
+            ? array_merge($baseContent, $incomingContent)
+            : $baseContent;
+
+        if ($request->has('ratingText')) {
+            $ratingText = $request->input('ratingText');
+        } elseif ($request->has('rating_text')) {
+            $ratingText = $request->input('rating_text');
+        } elseif ($request->has('content') && array_key_exists('ratingText', $incomingContent)) {
+            $ratingText = $incomingContent['ratingText'];
+        } elseif ($request->has('content') && array_key_exists('rating_text', $incomingContent)) {
+            $ratingText = $incomingContent['rating_text'];
+        } else {
+            $ratingText = $existingSlide
+                ? ($existingSlide->ratingText ?? ($baseContent['ratingText'] ?? $baseContent['rating_text'] ?? ''))
+                : '';
+        }
+
+        $normalizedRatingText = $ratingText !== null ? trim((string) $ratingText) : '';
+        unset($mergedContent['rating_text']);
+        $mergedContent['ratingText'] = $normalizedRatingText;
+
+        return [
+            'ratingText' => $normalizedRatingText,
+            'content'    => $mergedContent,
+        ];
     }
 }
 

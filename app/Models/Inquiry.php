@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Module 11: Contact Page API - Inquiry Model
@@ -16,11 +17,21 @@ class Inquiry extends Model
     public const STATUS_REPLIED  = 'replied';
     public const STATUS_ARCHIVED = 'archived';
 
+    public const TYPE_CONTACT_INQUIRY = 'contact_inquiry';
+    public const TYPE_EVENT_BOOKING   = 'event_booking';
+    public const TYPE_EVENT_INQUIRY   = 'event_inquiry';
+
     public static array $allowedStatuses = [
         self::STATUS_NEW,
         self::STATUS_READ,
         self::STATUS_REPLIED,
         self::STATUS_ARCHIVED,
+    ];
+
+    public static array $allowedTypes = [
+        self::TYPE_CONTACT_INQUIRY,
+        self::TYPE_EVENT_BOOKING,
+        self::TYPE_EVENT_INQUIRY,
     ];
 
     protected $fillable = [
@@ -30,12 +41,58 @@ class Inquiry extends Model
         'serviceInterested',
         'consultationMode',
         'preferredTimeSlot',
+        'inquiryType',
+        'eventName',
         'message',
         'status',
         'adminNotes',
         'ipAddress',
         'userAgent',
     ];
+
+    protected static ?bool $hasInquiryTypeCols = null;
+
+    /**
+     * Ensure 'inquiryType' and 'eventName' columns exist, attempting to add them automatically if missing.
+     */
+    public static function ensureInquiryTypeColumns(): bool
+    {
+        if (static::$hasInquiryTypeCols !== null) {
+            return static::$hasInquiryTypeCols;
+        }
+
+        try {
+            $hasType = Schema::hasColumn('inquiries', 'inquiryType');
+            $hasEvent = Schema::hasColumn('inquiries', 'eventName');
+
+            if (! $hasType || ! $hasEvent) {
+                Schema::table('inquiries', function ($table) use ($hasType, $hasEvent) {
+                    if (! $hasType) {
+                        $table->string('inquiryType', 50)->nullable()->default(self::TYPE_CONTACT_INQUIRY)->after('status');
+                    }
+                    if (! $hasEvent) {
+                        $table->string('eventName', 255)->nullable()->after('inquiryType');
+                    }
+                });
+            }
+
+            return static::$hasInquiryTypeCols = (
+                Schema::hasColumn('inquiries', 'inquiryType')
+                && Schema::hasColumn('inquiries', 'eventName')
+            );
+        } catch (\Throwable $e) {
+            return static::$hasInquiryTypeCols = false;
+        }
+    }
+
+    public function getFillable(): array
+    {
+        $fillable = $this->fillable;
+        if (! static::ensureInquiryTypeColumns()) {
+            $fillable = array_values(array_diff($fillable, ['inquiryType', 'eventName']));
+        }
+        return $fillable;
+    }
 
     protected $casts = [
         'created_at' => 'datetime',
@@ -70,6 +127,8 @@ class Inquiry extends Model
               ->orWhere('serviceInterested', 'like', $term)
               ->orWhere('consultationMode', 'like', $term)
               ->orWhere('preferredTimeSlot', 'like', $term)
+              ->orWhere('inquiryType', 'like', $term)
+              ->orWhere('eventName', 'like', $term)
               ->orWhere('message', 'like', $term);
         });
     }
@@ -95,6 +154,8 @@ class Inquiry extends Model
             'serviceInterested' => $this->serviceInterested ? (string) $this->serviceInterested : null,
             'consultationMode'  => $this->consultationMode ? (string) $this->consultationMode : null,
             'preferredTimeSlot' => $this->preferredTimeSlot ? (string) $this->preferredTimeSlot : null,
+            'inquiryType'       => $this->inquiryType ? (string) $this->inquiryType : self::TYPE_CONTACT_INQUIRY,
+            'eventName'         => $this->eventName ? (string) $this->eventName : null,
             'message'           => $this->message ? (string) $this->message : null,
             'status'            => (string) ($this->status ?? self::STATUS_NEW),
             'createdAt'         => $this->created_at?->toISOString(),
@@ -115,6 +176,8 @@ class Inquiry extends Model
             'serviceInterested' => $this->serviceInterested ? (string) $this->serviceInterested : null,
             'consultationMode'  => $this->consultationMode ? (string) $this->consultationMode : null,
             'preferredTimeSlot' => $this->preferredTimeSlot ? (string) $this->preferredTimeSlot : null,
+            'inquiryType'       => $this->inquiryType ? (string) $this->inquiryType : self::TYPE_CONTACT_INQUIRY,
+            'eventName'         => $this->eventName ? (string) $this->eventName : null,
             'message'           => $this->message ? (string) $this->message : null,
             'status'            => (string) ($this->status ?? self::STATUS_NEW),
             'adminNotes'        => $this->adminNotes ? (string) $this->adminNotes : null,
